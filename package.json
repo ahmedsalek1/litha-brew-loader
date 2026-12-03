@@ -16,6 +16,14 @@
     "vanilla-js"
   ],
   "license": "MIT",
+  "homepage": "https://ahmedsalek1.github.io/litha-brew-loader/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahmedsalek1/litha-brew-loader.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ahmedsalek1/litha-brew-loader/issues"
+  },
   "type": "module",
   "main": "./dist/litha-brew-loader.umd.cjs",
   "module": "./dist/litha-brew-loader.js",
