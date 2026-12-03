@@ -1,0 +1,43 @@
+body {
+  margin: 0;
+  min-height: 100vh;
+  font: 1rem/1.5 system-ui, sans-serif;
+  color: #2b1d16;
+  background: #efe7de;
+}
+.wb {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+.wb h1 small {
+  font-size: 0.5em;
+  color: #725e52;
+}
+.wb-note {
+  padding: 10px 14px;
+  border-left: 4px solid #9a5a2c;
+  background: #faf6f1;
+}
+.wb-grid {
+  display: grid;
+  gap: 16px;
+}
+.wb-grid label {
+  display: grid;
+  gap: 4px;
+}
+.wb-grid fieldset label {
+  display: block;
+}
+.wb button {
+  justify-self: start;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #9a5a2c;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

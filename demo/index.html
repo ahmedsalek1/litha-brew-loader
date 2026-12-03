@@ -3,16 +3,47 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Litha Brew Loader — Démo</title>
+    <title>Litha Brew Loader — Banc d'essai</title>
   </head>
   <body>
-    <main>
-      <h1>Litha Brew Loader</h1>
-      <p>Démo en construction — version <strong id="version">?</strong></p>
+    <main class="wb">
+      <h1>Litha Brew Loader <small>v<span id="version">?</span></small></h1>
+      <p class="wb-note">
+        Banc d'essai visuel provisoire (étape 3). Les états sont simulés à la main ;
+        l'API JavaScript arrive à l'étape 4.
+      </p>
+
+      <div class="wb-grid">
+        <button id="open" type="button">Ouvrir la modale</button>
+
+        <label>Progression <output id="pval">0 %</output>
+          <input id="progress" type="range" min="0" max="100" value="0" />
+        </label>
+
+        <fieldset>
+          <legend>État</legend>
+          <label><input type="radio" name="state" value="idle" checked /> Repos</label>
+          <label><input type="radio" name="state" value="pouring" /> Écoulement (déterminé)</label>
+          <label><input type="radio" name="state" value="indeterminate" /> Indéterminé</label>
+          <label><input type="radio" name="state" value="ready" /> Prêt</label>
+        </fieldset>
+
+        <label>Langue
+          <select id="lang">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+
+        <label>Mouvement
+          <select id="motion">
+            <option value="auto">Auto (préférence système)</option>
+            <option value="full">Complet</option>
+            <option value="reduce">Réduit</option>
+          </select>
+        </label>
+      </div>
     </main>
-    <script type="module">
-      import { VERSION } from "../src/index.js";
-      document.getElementById("version").textContent = VERSION;
-    </script>
+    <script type="module" src="./workbench.js"></script>
   </body>
 </html>

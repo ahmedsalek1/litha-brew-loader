@@ -1,0 +1,18 @@
+/* Mouvement réduit. data-motion="reduce" est posé par le composant quand
+   l'utilisateur a activé prefers-reduced-motion (ou via l'option reducedMotion).
+   L'information reste visible (niveau, état prêt), sans mouvement décoratif. */
+.lcl[data-motion="reduce"] *,
+.lcl[data-motion="reduce"]::backdrop {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}
+.lcl[data-motion="reduce"] .lcl-stream-line {
+  stroke-dasharray: none;
+}
+.lcl[data-motion="reduce"].is-ready .lcl-steam {
+  opacity: 0.55;
+}
+.lcl[data-motion="reduce"].is-indeterminate .lcl-progress-bar {
+  width: 100%;
+  opacity: 0.45;
+}

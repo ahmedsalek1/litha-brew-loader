@@ -1,0 +1,141 @@
+/* Animations : uniquement transform / opacity / stroke-dashoffset (zones minuscules).
+   La durée de base (--lcl-cycle) est personnalisable. */
+
+/* Ouverture */
+dialog.lcl[open] .lcl-card {
+  animation: lcl-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+dialog.lcl[open]::backdrop {
+  animation: lcl-fade 0.3s ease-out;
+}
+
+/* Écoulement : le filet descend du bec, coule, puis tombe à la fin */
+.lcl-stream {
+  transform: translateY(-80px);
+  transition: transform 0.5s ease-in;
+}
+.lcl.is-pouring .lcl-stream {
+  transform: translateY(0);
+  transition-timing-function: ease-out;
+}
+.lcl.is-ready .lcl-stream {
+  transform: translateY(80px);
+}
+.lcl:not(.is-pouring):not(.is-ready) .lcl-stream {
+  transition: none; /* réinitialisation instantanée */
+}
+.lcl.is-pouring .lcl-stream-line {
+  animation: lcl-flow calc(var(--lcl-cycle) / 6) linear infinite;
+}
+
+/* Niveau du café : lissage des sauts de progression */
+.lcl-liquid {
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+.lcl.is-pouring .lcl-crema {
+  animation: lcl-wave calc(var(--lcl-cycle) / 2) linear infinite;
+}
+
+/* Manomètre : monte en pression pendant l'extraction */
+.lcl-needle,
+.lcl-needle-jitter {
+  transform-box: view-box;
+  transform-origin: 120px 56px;
+}
+.lcl-needle {
+  transform: rotate(-120deg);
+  transition: transform 1.2s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.lcl.is-pouring .lcl-needle {
+  transform: rotate(30deg);
+}
+.lcl.is-pouring .lcl-needle-jitter {
+  animation: lcl-jitter 0.35s ease-in-out infinite alternate;
+}
+
+/* Vapeur et dernières gouttes (état prêt) */
+.lcl-steam {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.lcl.is-ready .lcl-steam {
+  animation: lcl-steam calc(var(--lcl-cycle) * 1.1) ease-out infinite;
+}
+.lcl.is-ready .lcl-steam:nth-child(2) {
+  animation-delay: calc(var(--lcl-cycle) * -0.37);
+}
+.lcl.is-ready .lcl-steam:nth-child(3) {
+  animation-delay: calc(var(--lcl-cycle) * -0.74);
+}
+.lcl.is-ready .lcl-drop {
+  animation: lcl-drop 0.8s ease-in 0.35s 2;
+}
+
+/* Barre indéterminée */
+.lcl.is-indeterminate .lcl-progress-bar {
+  animation: lcl-indet 1.5s ease-in-out infinite;
+}
+
+@keyframes lcl-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}
+@keyframes lcl-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lcl-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@keyframes lcl-wave {
+  to {
+    transform: translateX(-20px);
+  }
+}
+@keyframes lcl-jitter {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+@keyframes lcl-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scaleX(0.8);
+  }
+  35% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px) scaleX(1.25);
+  }
+}
+@keyframes lcl-drop {
+  0%,
+  85% {
+    opacity: 1;
+  }
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+@keyframes lcl-indet {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(320%);
+  }
+}

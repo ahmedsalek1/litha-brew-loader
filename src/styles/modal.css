@@ -1,0 +1,234 @@
+/* Fenêtre modale (<dialog>) et contenu textuel. */
+.lcl,
+.lcl *,
+.lcl *::before,
+.lcl *::after {
+  box-sizing: border-box;
+}
+
+dialog.lcl {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--lcl-text);
+  width: min(100% - 32px, 380px);
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: visible;
+  font: 400 1rem/1.45 var(--lcl-font);
+  text-align: center;
+}
+
+dialog.lcl:focus {
+  outline: none;
+}
+
+dialog.lcl::backdrop {
+  background: rgba(24, 15, 10, 0.58);
+  background: var(--lcl-backdrop, rgba(24, 15, 10, 0.58));
+}
+
+.lcl-card {
+  position: relative;
+  max-height: inherit;
+  overflow-y: auto;
+  padding: 28px 24px 22px;
+  border-radius: var(--lcl-radius);
+  background: var(--lcl-surface);
+  box-shadow:
+    0 28px 60px -24px rgba(20, 10, 5, 0.6),
+    0 2px 6px rgba(20, 10, 5, 0.12);
+}
+
+.lcl-scene {
+  max-width: 240px;
+  margin: -6px auto 14px;
+}
+
+.lcl-title {
+  margin: 0 0 4px;
+  font: 600 1.3rem/1.25 var(--lcl-font-title);
+  letter-spacing: 0.01em;
+  color: var(--lcl-text);
+}
+
+.lcl-message {
+  min-height: 1.45em;
+  margin: 0 0 16px;
+  font-size: 0.95rem;
+  color: var(--lcl-muted);
+}
+
+.lcl-progress {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--lcl-track);
+  overflow: hidden;
+}
+
+.lcl-progress-bar {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--lcl-accent), var(--lcl-crema));
+  transform-origin: 0 50%;
+  transform: scaleX(var(--lcl-progress));
+  transition: transform 0.4s ease-out;
+}
+
+.lcl.is-indeterminate .lcl-progress-bar {
+  right: auto;
+  width: 32%;
+  transform: none;
+}
+
+.lcl-percent {
+  min-height: 1.45em;
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: var(--lcl-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lcl.is-indeterminate .lcl-percent {
+  visibility: hidden;
+}
+
+.lcl-actions {
+  display: none;
+  margin-top: 18px;
+}
+
+.lcl.is-ready .lcl-actions {
+  display: block;
+}
+
+.lcl.is-ready .lcl-progress,
+.lcl.is-ready .lcl-percent {
+  display: none;
+}
+
+.lcl-btn {
+  appearance: none;
+  min-height: 44px;
+  padding: 10px 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lcl-accent);
+  color: var(--lcl-on-accent);
+  font: 600 1rem/1 var(--lcl-font);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    transform 0.2s;
+}
+
+.lcl-btn:hover {
+  background: var(--lcl-accent-strong);
+}
+
+.lcl-btn:active {
+  transform: scale(0.97);
+}
+
+.lcl-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lcl-muted);
+  cursor: pointer;
+}
+
+.lcl-close[hidden] {
+  display: none;
+}
+
+.lcl-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.lcl-close:hover {
+  background: var(--lcl-track);
+  color: var(--lcl-text);
+}
+
+.lcl-btn:focus-visible,
+.lcl-close:focus-visible {
+  outline: 3px solid var(--lcl-focus);
+  outline-offset: 2px;
+}
+
+.lcl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Petits écrans */
+@media (max-width: 360px) {
+  .lcl-card {
+    padding: 24px 16px 18px;
+  }
+  .lcl-title {
+    font-size: 1.15rem;
+  }
+}
+
+/* Mobile en paysage : illustration à gauche, texte à droite */
+@media (max-height: 540px) and (orientation: landscape) {
+  dialog.lcl {
+    width: min(100% - 32px, 600px);
+  }
+  .lcl-card {
+    display: grid;
+    grid-template-columns: minmax(0, 200px) 1fr;
+    gap: 20px;
+    align-items: center;
+    padding: 18px 24px;
+    text-align: left;
+  }
+  .lcl-scene {
+    margin: 0;
+  }
+  .lcl-svg {
+    max-height: calc(100dvh - 80px);
+  }
+}
+
+/* Mode contraste élevé (Windows) */
+@media (forced-colors: active) {
+  .lcl-card {
+    border: 1px solid CanvasText;
+  }
+  .lcl-progress {
+    border: 1px solid CanvasText;
+  }
+  .lcl-progress-bar {
+    background: Highlight;
+  }
+}

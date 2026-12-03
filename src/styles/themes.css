@@ -1,0 +1,43 @@
+/* Jetons de design. Tous les visuels lisent ces variables : un thème = un bloc. */
+.lcl,
+.lcl[data-theme="espresso"] {
+  --lcl-progress: 0;
+  --lcl-cycle: 2.4s;
+
+  --lcl-backdrop: rgba(24, 15, 10, 0.58);
+  --lcl-surface: #faf6f1;
+  --lcl-text: #2b1d16;
+  --lcl-muted: #725e52;
+  --lcl-track: #ece2d8;
+  --lcl-accent: #9a5a2c;
+  --lcl-accent-strong: #7f4820;
+  --lcl-on-accent: #ffffff;
+  --lcl-focus: #9a5a2c;
+  --lcl-radius: 22px;
+
+  --lcl-machine: #2e2521;
+  --lcl-machine-shade: #161009;
+  --lcl-chrome: #c9c3bd;
+  --lcl-chrome-light: #f6f4f1;
+  --lcl-chrome-dark: #85807b;
+  --lcl-bay-top: #5d544e;
+  --lcl-bay: #b9b1a9;
+  --lcl-tray: #3a3330;
+  --lcl-handle: #3b2417;
+  --lcl-gauge: #f5efe6;
+  --lcl-needle: #b3341f;
+  --lcl-led-off: #4a423e;
+  --lcl-led-power: #e8a25a;
+  --lcl-led-ready: #74d39a;
+
+  --lcl-coffee: #2f170c;
+  --lcl-coffee-light: #6b3a1f;
+  --lcl-crema: #c48649;
+  --lcl-glass: rgba(255, 255, 255, 0.16);
+  --lcl-glass-hi: rgba(255, 255, 255, 0.5);
+  --lcl-glass-edge: rgba(45, 30, 22, 0.45);
+  --lcl-steam: rgba(255, 255, 255, 0.85);
+
+  --lcl-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --lcl-font-title: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
