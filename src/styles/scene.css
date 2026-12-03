@@ -10,36 +10,86 @@
 
 /* Arrêts de dégradés pilotés par le thème */
 .lcl-c-machine { stop-color: var(--lcl-machine); }
+.lcl-c-machine-mid { stop-color: var(--lcl-machine-mid, var(--lcl-machine)); }
 .lcl-c-machine-shade { stop-color: var(--lcl-machine-shade); }
 .lcl-c-chrome { stop-color: var(--lcl-chrome); }
 .lcl-c-chrome-light { stop-color: var(--lcl-chrome-light); }
 .lcl-c-chrome-dark { stop-color: var(--lcl-chrome-dark); }
+.lcl-c-panel { stop-color: var(--lcl-panel); }
+.lcl-c-panel-deep { stop-color: var(--lcl-panel-deep); }
+.lcl-c-gloss { stop-color: var(--lcl-gloss); }
+.lcl-c-gloss-none { stop-color: rgba(255, 255, 255, 0); }
+.lcl-c-shine { stop-color: rgba(255, 255, 255, 0.55); }
 .lcl-c-bay-top { stop-color: var(--lcl-bay-top); }
 .lcl-c-bay { stop-color: var(--lcl-bay); }
+.lcl-c-screen { stop-color: var(--lcl-screen); }
+.lcl-c-screen-hi { stop-color: var(--lcl-screen-hi); }
+.lcl-c-halo { stop-color: var(--lcl-halo); }
+.lcl-c-halo-hi { stop-color: var(--lcl-halo-hi); }
 .lcl-c-coffee { stop-color: var(--lcl-coffee); }
 .lcl-c-coffee-light { stop-color: var(--lcl-coffee-light); }
+.lcl-c-crema { stop-color: var(--lcl-crema); }
+.lcl-c-crema-light { stop-color: var(--lcl-crema-light, var(--lcl-crema)); }
 .lcl-c-glass { stop-color: var(--lcl-glass); }
 .lcl-c-glass-hi { stop-color: var(--lcl-glass-hi); }
 
-.lcl-shadow { fill: rgba(0, 0, 0, 0.16); }
-.lcl-accent-fill { fill: var(--lcl-accent); }
-.lcl-gauge-face { fill: var(--lcl-gauge); }
-.lcl-gauge-ticks line {
-  stroke: var(--lcl-machine);
-  stroke-width: 1.4;
-  stroke-linecap: round;
+/* Décor et ombres */
+.lcl-shadow { fill: rgba(20, 12, 8, 0.38); }
+.lcl-shadow-contact { fill: rgba(10, 6, 4, 0.45); }
+.lcl-lid-seam { fill: var(--lcl-machine-shade); }
+
+/* Panneau de commande */
+.lcl-panel-edge { fill: var(--lcl-panel-edge); }
+.lcl-wordmark {
+  fill: var(--lcl-glyph);
+  font: 600 5.2px/1 var(--lcl-font);
+  letter-spacing: 2.2px;
+  opacity: 0.85;
 }
-.lcl-gauge-zone {
+.lcl-tile {
+  fill: var(--lcl-tile);
+  stroke: var(--lcl-tile-edge);
+  stroke-width: 0.6;
+}
+.lcl-tile-label { fill: var(--lcl-glyph); opacity: 0.35; }
+.lcl-glyph {
   fill: none;
-  stroke: var(--lcl-accent);
-  stroke-width: 2.4;
+  stroke: var(--lcl-glyph);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
 }
-.lcl-needle-hub { fill: var(--lcl-machine); }
-.lcl-needle line {
-  stroke: var(--lcl-needle);
-  stroke-width: 1.8;
+.lcl-glyph-coffee { fill: var(--lcl-coffee-light); }
+.lcl-glyph-coffee.is-milk { fill: var(--lcl-crema-light, var(--lcl-crema)); }
+.lcl-nav path {
+  fill: none;
+  stroke: var(--lcl-glyph);
+  stroke-width: 0.9;
   stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.8;
 }
+
+/* Écran */
+.lcl-screen-glow { fill: var(--lcl-screen-glow); opacity: 0.45; }
+.lcl-screen-bezel { fill: var(--lcl-panel-deep); stroke: var(--lcl-panel-edge); stroke-width: 0.6; }
+.lcl-screen-ink,
+.lcl-screen-check {
+  fill: none;
+  stroke: var(--lcl-screen-ink);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lcl-screen-check { stroke-width: 1.8; opacity: 0; }
+.lcl-screen-track { fill: var(--lcl-screen-ink); opacity: 0.3; }
+.lcl-screen-bar {
+  fill: var(--lcl-screen-ink);
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--lcl-progress));
+}
+.lcl-screen-shine { opacity: 0; }
+
 .lcl-led { fill: var(--lcl-led-off); }
 .lcl-led-power { fill: var(--lcl-led-power); }
 .lcl-led-halo {
@@ -47,62 +97,109 @@
   opacity: 0;
   transition: opacity 0.6s;
 }
+
+/* Carrosserie */
+.lcl-bay-light { fill: rgba(255, 255, 255, 0.05); }
+.lcl-edge-hi {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+.lcl-side-hi { fill: rgba(255, 255, 255, 0.1); }
+.lcl-housing { fill: var(--lcl-machine-shade); }
+.lcl-housing-face {
+  fill: var(--lcl-panel);
+  stroke: var(--lcl-panel-edge);
+  stroke-width: 0.6;
+}
+.lcl-wand-grip { fill: var(--lcl-handle); }
 .lcl-wand {
   fill: none;
   stroke: var(--lcl-chrome);
   stroke-width: 4;
   stroke-linecap: round;
 }
-.lcl-collar { fill: var(--lcl-chrome-dark); }
-.lcl-handle { fill: var(--lcl-handle); }
-.lcl-tray { fill: var(--lcl-tray); }
-.lcl-grille line {
-  stroke: var(--lcl-chrome-dark);
-  stroke-width: 2;
+.lcl-wand-hi {
+  fill: none;
+  stroke: var(--lcl-chrome-light);
+  stroke-width: 1;
   stroke-linecap: round;
 }
 
+/* Bac d'égouttage */
+.lcl-plinth-hi { fill: rgba(255, 255, 255, 0.12); }
+.lcl-grille line {
+  stroke: var(--lcl-machine-shade);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+.lcl-tray-lip { fill: var(--lcl-chrome-dark); }
+.lcl-cup-shadow { fill: rgba(0, 0, 0, 0.35); }
+
 /* Écoulement */
+.lcl-stream-body {
+  transform-box: view-box;
+  transform-origin: 120px 171px;
+}
 .lcl-stream-line {
   fill: none;
-  stroke: var(--lcl-coffee-light);
-  stroke-width: 2.4;
+  stroke: rgba(255, 220, 180, 0.45);
+  stroke-width: 0.7;
   stroke-linecap: round;
-  stroke-dasharray: 9 3;
+  stroke-dasharray: 5 9;
 }
 
 /* Liquide : le niveau suit --lcl-progress (0 → 1) */
 .lcl-liquid {
   transform: translateY(calc((1 - var(--lcl-progress)) * var(--lcl-fill-height, 36px)));
 }
-.lcl-crema { fill: var(--lcl-crema); }
+.lcl-bubbles circle { fill: rgba(255, 236, 205, 0.55); }
+.lcl-ripple {
+  fill: none;
+  stroke: rgba(255, 230, 195, 0.7);
+  stroke-width: 0.7;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
 
-/* Verre */
+/* Verre double paroi */
 .lcl-glass {
   stroke: var(--lcl-glass-edge);
-  stroke-width: 1.2;
+  stroke-width: 1.1;
 }
+.lcl-glass-inner {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 0.6;
+}
+.lcl-glass-foot { fill: rgba(255, 255, 255, 0.18); }
 .lcl-glass-rim {
   fill: none;
   stroke: var(--lcl-glass-edge);
-  stroke-width: 1.2;
+  stroke-width: 1.1;
 }
-.lcl-glass-base {
-  stroke: var(--lcl-glass-edge);
-  stroke-width: 1;
+.lcl-glass-rim-hi {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.8);
+  stroke-width: 0.7;
+  stroke-linecap: round;
 }
 .lcl-glass-shine {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.7);
+  stroke: rgba(255, 255, 255, 0.75);
   stroke-width: 2;
   stroke-linecap: round;
 }
+.lcl-glass-shine.is-thin { stroke-width: 0.9; opacity: 0.6; }
 
-/* Vapeur et gouttes : invisibles hors de l'état « prêt » */
+/* Vapeur et gouttes */
 .lcl-steam {
   fill: none;
   stroke: var(--lcl-steam);
-  stroke-width: 2.2;
+  stroke-width: 3;
   stroke-linecap: round;
   opacity: 0;
 }
@@ -111,6 +208,8 @@
   opacity: 0;
 }
 
-/* État prêt : voyant vert */
+/* État prêt : voyant vert, écran « ✓ » */
 .lcl.is-ready .lcl-led-ready { fill: var(--lcl-led-ready); }
 .lcl.is-ready .lcl-led-halo { opacity: 0.35; }
+.lcl.is-ready .lcl-screen-cup { opacity: 0; }
+.lcl.is-ready .lcl-screen-check { opacity: 1; }

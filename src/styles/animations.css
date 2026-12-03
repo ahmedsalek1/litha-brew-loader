@@ -33,52 +33,75 @@ dialog.lcl.is-closing::backdrop {
   transition: none; /* réinitialisation instantanée */
 }
 .lcl.is-pouring .lcl-stream-line {
-  animation: lcl-flow calc(var(--lcl-cycle) / 6) linear infinite;
+  animation: lcl-flow calc(var(--lcl-cycle) / 5) linear infinite;
+}
+/* Le filet « respire » : sa largeur varie légèrement, comme un vrai jet */
+.lcl.is-pouring .lcl-stream-body {
+  animation: lcl-wobble calc(var(--lcl-cycle) / 3.2) ease-in-out infinite alternate;
 }
 
 /* Niveau du café : lissage des sauts de progression */
-.lcl-liquid {
+.lcl-liquid,
+.lcl-screen-bar {
   transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.4, 1);
 }
 .lcl.is-pouring .lcl-crema {
   animation: lcl-wave calc(var(--lcl-cycle) / 2) linear infinite;
 }
-
-/* Manomètre : monte en pression pendant l'extraction */
-.lcl-needle,
-.lcl-needle-jitter {
-  transform-box: view-box;
-  transform-origin: 120px 56px;
-}
-.lcl-needle {
-  transform: rotate(-120deg);
-  transition: transform 1.2s cubic-bezier(0.3, 1.4, 0.5, 1);
-}
-.lcl.is-pouring .lcl-needle {
-  transform: rotate(30deg);
-}
-.lcl.is-pouring .lcl-needle-jitter {
-  animation: lcl-jitter 0.35s ease-in-out infinite alternate;
+/* Ondulation au point d'impact du filet (suit le niveau du liquide) */
+.lcl.is-pouring .lcl-ripple {
+  animation: lcl-ripple calc(var(--lcl-cycle) / 3) ease-out infinite;
 }
 
-/* Vapeur et dernières gouttes (état prêt) */
+/* Écran : lueur qui pulse et reflet qui balaie pendant la préparation */
+.lcl.is-pouring .lcl-screen-glow {
+  animation: lcl-glow calc(var(--lcl-cycle) * 0.75) ease-in-out infinite alternate;
+}
+.lcl.is-pouring .lcl-screen-shine {
+  animation: lcl-shine calc(var(--lcl-cycle) * 1.25) ease-in-out infinite;
+}
+.lcl.is-ready .lcl-screen-glow {
+  opacity: 0.7;
+}
+.lcl-screen-cup,
+.lcl-screen-check {
+  transition: opacity 0.35s;
+}
+
+/* Machine en marche : voyant ambré qui pulse, bec qui vibre (pompe) */
+.lcl.is-pouring .lcl-led-power {
+  animation: lcl-pulse 0.9s ease-in-out infinite alternate;
+}
+.lcl.is-pouring .lcl-outlet {
+  animation: lcl-hum 0.11s linear infinite alternate;
+}
+
+/* Vapeur : discrète pendant l'extraction, franche quand c'est prêt */
 .lcl-steam {
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
+.lcl-steam-group {
+  transition: opacity 0.8s;
+}
+.lcl.is-pouring .lcl-steam-group {
+  opacity: 0.45;
+}
+.lcl.is-pouring .lcl-steam,
 .lcl.is-ready .lcl-steam {
   animation: lcl-steam calc(var(--lcl-cycle) * 1.1) ease-out infinite;
 }
+.lcl.is-pouring .lcl-steam:nth-child(2),
 .lcl.is-ready .lcl-steam:nth-child(2) {
   animation-delay: calc(var(--lcl-cycle) * -0.37);
 }
+.lcl.is-pouring .lcl-steam:nth-child(3),
 .lcl.is-ready .lcl-steam:nth-child(3) {
   animation-delay: calc(var(--lcl-cycle) * -0.74);
 }
 .lcl.is-ready .lcl-drop {
   animation: lcl-drop 0.8s ease-in 0.35s 2;
 }
-
 /* Barre indéterminée */
 .lcl.is-indeterminate .lcl-progress-bar {
   animation: lcl-indet 1.5s ease-in-out infinite;
@@ -108,7 +131,7 @@ dialog.lcl.is-closing::backdrop {
 }
 @keyframes lcl-flow {
   to {
-    stroke-dashoffset: -24;
+    stroke-dashoffset: -28;
   }
 }
 @keyframes lcl-wave {
@@ -116,12 +139,60 @@ dialog.lcl.is-closing::backdrop {
     transform: translateX(-20px);
   }
 }
-@keyframes lcl-jitter {
+@keyframes lcl-wobble {
   from {
-    transform: rotate(-3deg);
+    transform: scaleX(0.9);
   }
   to {
-    transform: rotate(3deg);
+    transform: scaleX(1.08) skewX(0.6deg);
+  }
+}
+@keyframes lcl-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+@keyframes lcl-glow {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+@keyframes lcl-shine {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  15% {
+    opacity: 1;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+}
+@keyframes lcl-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+@keyframes lcl-hum {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(0.35px);
   }
 }
 @keyframes lcl-steam {

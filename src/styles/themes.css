@@ -15,29 +15,46 @@
   --lcl-focus: #9a5a2c;
   --lcl-radius: 22px;
 
-  --lcl-machine: #2e2521;
-  --lcl-machine-shade: #161009;
-  --lcl-chrome: #c9c3bd;
-  --lcl-chrome-light: #f6f4f1;
-  --lcl-chrome-dark: #85807b;
-  --lcl-bay-top: #5d544e;
-  --lcl-bay: #b9b1a9;
-  --lcl-tray: #3a3330;
-  --lcl-handle: #3b2417;
-  --lcl-gauge: #f5efe6;
-  --lcl-needle: #b3341f;
-  --lcl-led-off: #4a423e;
-  --lcl-led-power: #e8a25a;
+  /* Machine : graphite noir + métal brossé */
+  --lcl-machine: #222226;
+  --lcl-machine-mid: #2e2e33;
+  --lcl-machine-shade: #0b0b0d;
+  --lcl-chrome: #b9bdc3;
+  --lcl-chrome-light: #f3f5f7;
+  --lcl-chrome-dark: #6c7077;
+  --lcl-panel: #1d1d21;
+  --lcl-panel-deep: #070708;
+  --lcl-panel-edge: #4b4c53;
+  --lcl-gloss: rgba(255, 255, 255, 0.14);
+  --lcl-tile: #202024;
+  --lcl-tile-edge: #44454d;
+  --lcl-glyph: #c4c6cc;
+  --lcl-bay-top: #050506;
+  --lcl-bay: #26262b;
+  --lcl-handle: #161517;
+  --lcl-led-off: #3a3a40;
+  --lcl-led-power: #f2a541;
   --lcl-led-ready: #74d39a;
 
-  --lcl-coffee: #2f170c;
-  --lcl-coffee-light: #6b3a1f;
-  --lcl-crema: #c48649;
-  --lcl-glass: rgba(255, 255, 255, 0.16);
-  --lcl-glass-hi: rgba(255, 255, 255, 0.5);
-  --lcl-glass-edge: rgba(45, 30, 22, 0.45);
-  --lcl-steam: rgba(255, 255, 255, 0.85);
+  /* Écran de la machine */
+  --lcl-screen: #2c86c4;
+  --lcl-screen-hi: #8fd2f6;
+  --lcl-screen-ink: #ffffff;
+  --lcl-screen-glow: rgba(110, 195, 245, 0.75);
 
+  /* Décor : halo jaune pastel derrière la machine */
+  --lcl-halo: #f6e3a1;
+  --lcl-halo-hi: #fdf4d2;
+
+  /* Café et verre */
+  --lcl-coffee: #2f170c;
+  --lcl-coffee-light: #7a4322;
+  --lcl-crema: #b8743a;
+  --lcl-crema-light: #e3ab6b;
+  --lcl-glass: rgba(255, 255, 255, 0.12);
+  --lcl-glass-hi: rgba(255, 255, 255, 0.55);
+  --lcl-glass-edge: rgba(40, 32, 30, 0.42);
+  --lcl-steam: rgba(255, 255, 255, 0.9);
   --lcl-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --lcl-font-title: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 }

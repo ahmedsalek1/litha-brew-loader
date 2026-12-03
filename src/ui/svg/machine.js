@@ -1,95 +1,170 @@
-// Machine à espresso — dessin original (aucun logo ni élément de marque).
+// Machine espresso automatique — dessin original (aucun logo de fabricant).
 // Repère : viewBox 0 0 240 300. Les couleurs viennent des variables CSS (thèmes).
+// Disposition (de haut en bas) : couvercles, panneau de commande avec écran,
+// bandeau métallique, tête de distribution, niche à tasse, bac d'égouttage.
+// Le bec (deux sorties, x = 115 et 125, bas à y = 171) et le plateau (y = 248)
+// sont alignés sur le verre et l'écoulement (glass.js, effects.js).
 
-const GAUGE = { cx: 120, cy: 56 };
-
-function gaugeTicks() {
-  let out = "";
-  for (let i = 0; i < 9; i++) {
-    const a = ((-120 + i * 30) * Math.PI) / 180;
-    const r1 = i % 2 ? 15.5 : 13.5;
-    const r2 = 18;
-    const p = (r) => [
-      (GAUGE.cx + r * Math.sin(a)).toFixed(2),
-      (GAUGE.cy - r * Math.cos(a)).toFixed(2),
-    ];
-    const [x1, y1] = p(r1);
-    const [x2, y2] = p(r2);
-    out += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  }
-  return out;
+/** Petites touches « boisson » du panneau : tuile + tasse miniature. */
+function drinkTile(x, y, kind) {
+  const cx = x + 5.5;
+  const cup =
+    kind === "tall"
+      ? `<path class="lcl-glyph" d="M${cx - 2} ${y + 2.6} h4 l-.5 6 h-3 z"/>
+         <rect class="lcl-glyph-coffee" x="${cx - 1.4}" y="${y + 5.6}" width="2.8" height="2.6"/>`
+      : `<path class="lcl-glyph" d="M${cx - 2.8} ${y + 4.4} h5.6 v2 q0 2.4 -2.4 2.4 h-.8 q-2.4 0 -2.4 -2.4 z"/>
+         <path class="lcl-glyph-coffee${kind === "milk" ? " is-milk" : ""}" d="M${cx - 2.2} ${y + 5} h4.4 v1.2 q0 1.9 -1.9 1.9 h-.6 q-1.9 0 -1.9 -1.9 z"/>`;
+  return `<rect class="lcl-tile" x="${x}" y="${y}" width="11" height="11" rx="2"/>${cup}
+    <rect class="lcl-tile-label" x="${x + 1}" y="${y + 13}" width="9" height="1.2" rx=".6"/>`;
 }
 
 function grille() {
   let out = "";
-  for (let x = 64; x <= 176; x += 8) {
-    out += `<line x1="${x}" y1="253" x2="${x}" y2="261"/>`;
+  for (let x = 52; x <= 188; x += 6) {
+    out += `<line x1="${x}" y1="251.5" x2="${x}" y2="259.5"/>`;
   }
   return out;
 }
 
 export function machineDefs(id) {
   return `
+    <radialGradient id="${id}-halo" cx=".42" cy=".38" r=".7">
+      <stop offset="0" class="lcl-c-halo-hi"/>
+      <stop offset="1" class="lcl-c-halo"/>
+    </radialGradient>
+    <filter id="${id}-soft" x="-30%" y="-200%" width="160%" height="500%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <filter id="${id}-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
     <linearGradient id="${id}-body" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" class="lcl-c-machine-shade"/>
-      <stop offset=".14" class="lcl-c-machine"/>
-      <stop offset=".86" class="lcl-c-machine"/>
+      <stop offset=".12" class="lcl-c-machine"/>
+      <stop offset=".5" class="lcl-c-machine-mid"/>
+      <stop offset=".88" class="lcl-c-machine"/>
       <stop offset="1" class="lcl-c-machine-shade"/>
     </linearGradient>
     <linearGradient id="${id}-chrome" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" class="lcl-c-chrome-dark"/>
-      <stop offset=".35" class="lcl-c-chrome-light"/>
-      <stop offset=".6" class="lcl-c-chrome"/>
+      <stop offset=".3" class="lcl-c-chrome-light"/>
+      <stop offset=".55" class="lcl-c-chrome"/>
+      <stop offset=".8" class="lcl-c-chrome-light"/>
       <stop offset="1" class="lcl-c-chrome-dark"/>
+    </linearGradient>
+    <linearGradient id="${id}-steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" class="lcl-c-chrome-light"/>
+      <stop offset=".45" class="lcl-c-chrome"/>
+      <stop offset="1" class="lcl-c-chrome-dark"/>
+    </linearGradient>
+    <linearGradient id="${id}-panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" class="lcl-c-panel"/>
+      <stop offset="1" class="lcl-c-panel-deep"/>
+    </linearGradient>
+    <linearGradient id="${id}-gloss" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" class="lcl-c-gloss"/>
+      <stop offset=".6" class="lcl-c-gloss-none"/>
     </linearGradient>
     <linearGradient id="${id}-bay" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" class="lcl-c-bay-top"/>
-      <stop offset=".5" class="lcl-c-bay"/>
       <stop offset="1" class="lcl-c-bay"/>
-    </linearGradient>`;
+    </linearGradient>
+    <linearGradient id="${id}-screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" class="lcl-c-screen-hi"/>
+      <stop offset="1" class="lcl-c-screen"/>
+    </linearGradient>
+    <linearGradient id="${id}-shine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" class="lcl-c-gloss-none"/>
+      <stop offset=".5" class="lcl-c-shine"/>
+      <stop offset="1" class="lcl-c-gloss-none"/>
+    </linearGradient>
+    <clipPath id="${id}-screen-clip"><rect x="98" y="34" width="44" height="26" rx="2.5"/></clipPath>`;
 }
 
-/** Corps, manomètre, voyants, niche, lance vapeur, groupe et porte-filtre. */
+/** Halo, ombre, carrosserie, panneau de commande, écran, buse vapeur, distribution. */
 export function machineBody(id) {
   const chrome = `url(#${id}-chrome)`;
   return `
-    <ellipse class="lcl-shadow" cx="120" cy="291" rx="96" ry="6"/>
-    <rect x="46" y="6" width="148" height="10" rx="4" fill="${chrome}"/>
-    <rect x="30" y="12" width="180" height="276" rx="20" fill="url(#${id}-body)"/>
-    <rect class="lcl-accent-fill" x="30" y="100" width="180" height="5"/>
+    <circle class="lcl-halo" cx="120" cy="150" r="112" fill="url(#${id}-halo)"/>
+    <ellipse class="lcl-shadow" cx="120" cy="289" rx="96" ry="7" filter="url(#${id}-soft)"/>
+    <ellipse class="lcl-shadow-contact" cx="120" cy="287" rx="84" ry="2.4"/>
 
-    <circle cx="${GAUGE.cx}" cy="${GAUGE.cy}" r="25" fill="${chrome}"/>
-    <circle class="lcl-gauge-face" cx="${GAUGE.cx}" cy="${GAUGE.cy}" r="20.5"/>
-    <g class="lcl-gauge-ticks">${gaugeTicks()}</g>
-    <path class="lcl-gauge-zone" d="M134.72 47.5 A17 17 0 0 1 134.72 64.5"/>
-    <g class="lcl-needle"><g class="lcl-needle-jitter">
-      <line x1="120" y1="59" x2="120" y2="40"/>
-    </g></g>
-    <circle class="lcl-needle-hub" cx="120" cy="56" r="2.6"/>
+    <rect x="40" y="5" width="74" height="10" rx="4" fill="${chrome}"/>
+    <rect x="126" y="5" width="74" height="10" rx="4" fill="${chrome}"/>
+    <rect class="lcl-lid-seam" x="40" y="12" width="160" height="2"/>
 
-    <circle class="lcl-led lcl-led-power" cx="66" cy="50" r="4"/>
-    <circle class="lcl-led-halo" cx="174" cy="50" r="8"/>
-    <circle class="lcl-led lcl-led-ready" cx="174" cy="50" r="4"/>
-    <circle cx="66" cy="76" r="7" fill="${chrome}"/>
-    <circle cx="174" cy="76" r="7" fill="${chrome}"/>
+    <rect x="36" y="12" width="168" height="262" rx="14" fill="url(#${id}-body)"/>
 
-    <rect x="48" y="118" width="144" height="152" rx="12" fill="url(#${id}-bay)"/>
+    <!-- Panneau de commande (verre noir) -->
+    <rect class="lcl-panel-edge" x="43" y="16" width="154" height="80" rx="9"/>
+    <rect x="45" y="18" width="150" height="76" rx="7.5" fill="url(#${id}-panel)"/>
+    <text class="lcl-wordmark" x="120" y="28" text-anchor="middle">LITHA</text>
 
-    <path class="lcl-wand" d="M48 132 H32 Q24 132 24 140 V212"/>
-    <rect x="21" y="210" width="6" height="9" rx="2" fill="${chrome}"/>
+    ${drinkTile(58, 34, "cup")}${drinkTile(76, 34, "tall")}
+    ${drinkTile(58, 56, "milk")}${drinkTile(76, 56, "cup")}
+    ${drinkTile(153, 34, "tall")}${drinkTile(171, 34, "milk")}
+    ${drinkTile(153, 56, "cup")}${drinkTile(171, 56, "milk")}
 
-    <rect x="92" y="118" width="56" height="18" rx="3" fill="${chrome}"/>
-    <rect class="lcl-collar" x="88" y="134" width="64" height="8" rx="3"/>
-    <path class="lcl-handle" d="M142 146 L198 154 Q206 156 204 162 Q202 167 195 166 L140 158 Z"/>
-    <path d="M96 142 H144 V150 Q144 158 136 158 H104 Q96 158 96 150 Z" fill="${chrome}"/>
-    <rect class="lcl-collar" x="111" y="157" width="18" height="6" rx="2"/>
-    <rect x="113" y="162" width="4" height="9" rx="1.5" fill="${chrome}"/>
-    <rect x="123" y="162" width="4" height="9" rx="1.5" fill="${chrome}"/>`;
+    <rect class="lcl-screen-glow" x="96" y="32" width="48" height="30" rx="4" filter="url(#${id}-glow)"/>
+    <rect class="lcl-screen-bezel" x="96.5" y="32.5" width="47" height="29" rx="3.5"/>
+    <g clip-path="url(#${id}-screen-clip)">
+      <rect x="98" y="34" width="44" height="26" fill="url(#${id}-screen)"/>
+      <g class="lcl-screen-cup">
+        <path class="lcl-screen-ink" d="M112.5 39.5 h13 v5.5 q0 5 -5 5 h-3 q-5 0 -5 -5 z"/>
+        <path class="lcl-screen-ink" d="M125.5 41.5 h1.6 q2.4 0 2.4 2.2 q0 2.2 -2.4 2.2 h-1.9"/>
+      </g>
+      <path class="lcl-screen-check" d="M113 45 l4.6 4.4 l9.4 -9"/>
+      <rect class="lcl-screen-track" x="104" y="54" width="32" height="2.4" rx="1.2"/>
+      <rect class="lcl-screen-bar" x="104" y="54" width="32" height="2.4" rx="1.2"/>
+      <rect class="lcl-screen-shine" x="92" y="30" width="12" height="34" fill="url(#${id}-shine)"/>
+    </g>
+    <g class="lcl-nav">
+      <path d="M106 72 l2.5 -2.5 l2.5 2.5"/>
+      <path d="M117 69.5 h6 M117 71.5 h6 M117 73.5 h6"/>
+      <path d="M129 70 l2.5 2.5 l2.5 -2.5"/>
+    </g>
+
+    <circle class="lcl-led lcl-led-power" cx="58" cy="85" r="2.4"/>
+    <circle class="lcl-led-halo" cx="182" cy="85" r="6"/>
+    <circle class="lcl-led lcl-led-ready" cx="182" cy="85" r="2.4"/>
+    <path d="M47 20 H150 L108 92 H47 Z" fill="url(#${id}-gloss)"/>
+
+    <!-- Bandeau métallique, niche à tasse, joues chromées biseautées -->
+    <rect x="36" y="98" width="168" height="4.5" fill="${chrome}"/>
+    <rect x="64" y="112" width="112" height="140" rx="6" fill="url(#${id}-bay)"/>
+    <rect class="lcl-bay-light" x="66" y="214" width="108" height="36" rx="5"/>
+    <path d="M37 102.5 H86 V116 L69 148 H37 Z" fill="${chrome}"/>
+    <path d="M203 102.5 H154 V116 L171 148 H203 Z" fill="${chrome}"/>
+    <path class="lcl-edge-hi" d="M86 116 L69 148 M154 116 L171 148"/>
+    <rect class="lcl-side-hi" x="40" y="152" width="2.5" height="94" rx="1.2"/>
+    <rect class="lcl-side-hi" x="197.5" y="152" width="2.5" height="94" rx="1.2"/>
+
+    <!-- Buse vapeur (à gauche) -->
+    <rect class="lcl-wand-grip" x="52" y="106" width="12" height="16" rx="3"/>
+    <path class="lcl-wand" d="M58 122 V176"/>
+    <path class="lcl-wand-hi" d="M57 124 V174"/>
+    <rect x="55.2" y="174" width="5.6" height="12" rx="2.2" fill="${chrome}"/>
+
+    <!-- Tête de distribution -->
+    <rect class="lcl-housing" x="88" y="102.5" width="64" height="38" rx="3"/>
+    <rect class="lcl-housing-face" x="96" y="110" width="48" height="22" rx="3"/>
+    <path class="lcl-edge-hi" d="M98 111.5 H142"/>
+    <g class="lcl-outlet">
+      <path class="lcl-housing" d="M100 138 H140 L135 160 H105 Z"/>
+      <path class="lcl-edge-hi" d="M101 139.5 H139"/>
+      <rect x="108" y="158" width="24" height="7" rx="2" fill="${chrome}"/>
+      <rect x="113" y="163" width="4" height="8" rx="1.6" fill="${chrome}"/>
+      <rect x="123" y="163" width="4" height="8" rx="1.6" fill="${chrome}"/>
+    </g>`;
 }
 
-/** Grille d'égouttage, posée devant la niche, sous le verre. */
-export function dripTray() {
+/** Bac d'égouttage inox, posé devant la niche, sous le verre. */
+export function dripTray(id) {
   return `
-    <rect class="lcl-tray" x="56" y="250" width="128" height="14" rx="4"/>
-    <g class="lcl-grille">${grille()}</g>`;
+    <rect x="34" y="264" width="172" height="22" rx="6" fill="url(#${id}-body)"/>
+    <rect class="lcl-plinth-hi" x="40" y="265" width="160" height="1.2" rx=".6"/>
+    <rect x="44" y="248" width="152" height="15" rx="3" fill="url(#${id}-steel)"/>
+    <g class="lcl-grille">${grille()}</g>
+    <rect class="lcl-tray-lip" x="44" y="261" width="152" height="4" rx="1.5"/>
+    <ellipse class="lcl-cup-shadow" cx="120" cy="250" rx="25" ry="2.4"/>`;
 }

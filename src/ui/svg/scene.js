@@ -10,9 +10,9 @@ export function sceneSVG(id, drink) {
     aria-hidden="true" focusable="false" style="--lcl-fill-height:${glass.fillHeight}px">
     <defs>${machineDefs(id)}${glassDefs(id, glass)}${streamDefs(id)}</defs>
     ${machineBody(id)}
-    ${dripTray()}
+    ${dripTray(id)}
     ${stream(id)}
     ${glassMarkup(id, glass)}
-    ${steamAndDrops()}
+    ${steamAndDrops(id)}
   </svg>`;
 }
