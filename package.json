@@ -1,0 +1,52 @@
+{
+  "name": "litha-brew-loader",
+  "version": "0.1.0",
+  "description": "Accessible, framework-agnostic loading modal: an animated espresso machine pours coffee into a cup in sync with your progress. Zero runtime dependencies.",
+  "keywords": [
+    "loader",
+    "loading",
+    "spinner",
+    "progress",
+    "modal",
+    "coffee",
+    "espresso",
+    "svg",
+    "animation",
+    "accessibility",
+    "vanilla-js"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/litha-brew-loader.umd.cjs",
+  "module": "./dist/litha-brew-loader.js",
+  "exports": {
+    ".": {
+      "import": "./dist/litha-brew-loader.js",
+      "require": "./dist/litha-brew-loader.umd.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "vite --config vite.demo.config.js",
+    "build": "vite build",
+    "build:demo": "vite build --config vite.demo.config.js",
+    "preview:demo": "vite preview --config vite.demo.config.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm test && npm run build"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
