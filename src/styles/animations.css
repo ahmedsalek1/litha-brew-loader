@@ -9,6 +9,14 @@ dialog.lcl[open]::backdrop {
   animation: lcl-fade 0.3s ease-out;
 }
 
+/* Fermeture (durée = CLOSE_DURATION dans LithaCoffeeLoader.js) */
+dialog.lcl.is-closing .lcl-card {
+  animation: lcl-out 0.2s ease-in forwards;
+}
+dialog.lcl.is-closing::backdrop {
+  animation: lcl-fade-out 0.2s ease-in forwards;
+}
+
 /* Écoulement : le filet descend du bec, coule, puis tombe à la fin */
 .lcl-stream {
   transform: translateY(-80px);
@@ -84,6 +92,17 @@ dialog.lcl[open]::backdrop {
 }
 @keyframes lcl-fade {
   from {
+    opacity: 0;
+  }
+}
+@keyframes lcl-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+@keyframes lcl-fade-out {
+  to {
     opacity: 0;
   }
 }

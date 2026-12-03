@@ -22,6 +22,14 @@ body {
 .wb-grid {
   display: grid;
   gap: 16px;
+  margin-bottom: 28px;
+}
+.wb-log {
+  max-height: 260px;
+  overflow: auto;
+  padding: 10px 10px 10px 36px;
+  background: #faf6f1;
+  font: 0.85rem/1.6 ui-monospace, Consolas, monospace;
 }
 .wb-grid label {
   display: grid;

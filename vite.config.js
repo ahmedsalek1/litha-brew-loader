@@ -7,6 +7,7 @@ export default defineConfig({
     outDir: "dist",
     emptyOutDir: true,
     sourcemap: true,
+    minify: true, // en mode bibliothèque, la sortie ES n'est pas minifiée par défaut
     lib: {
       entry: resolve(import.meta.dirname, "src/index.js"),
       name: "LithaBrewLoader", // variable globale pour l'usage <script> (UMD)
@@ -19,5 +20,6 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["tests/**/*.test.js"],
+    setupFiles: ["tests/setup.js"],
   },
 });

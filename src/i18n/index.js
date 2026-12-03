@@ -13,10 +13,10 @@ const locales = new Map([
 /** Enregistre (ou complète) une langue. Les clés manquantes retombent sur l'anglais. */
 export function registerLocale(code, labels) {
   if (typeof code !== "string" || !code.trim()) {
-    throw new TypeError("registerLocale: le code de langue doit être une chaîne non vide.");
+    throw new TypeError("[litha-brew-loader] registerLocale(): the locale code must be a non-empty string.");
   }
   if (!labels || typeof labels !== "object") {
-    throw new TypeError("registerLocale: les libellés doivent être un objet.");
+    throw new TypeError("[litha-brew-loader] registerLocale(): labels must be an object.");
   }
   const key = code.trim().toLowerCase();
   locales.set(key, { ...en, ...locales.get(key), ...labels });

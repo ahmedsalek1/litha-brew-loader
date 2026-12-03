@@ -9,40 +9,49 @@
     <main class="wb">
       <h1>Litha Brew Loader <small>v<span id="version">?</span></small></h1>
       <p class="wb-note">
-        Banc d'essai visuel provisoire (étape 3). Les états sont simulés à la main ;
-        l'API JavaScript arrive à l'étape 4.
+        Banc d'essai provisoire (étape 4) : chaque bouton appelle l'API publique
+        <code>LithaCoffeeLoader</code>. La démo finale arrive à l'étape 7.
       </p>
 
-      <div class="wb-grid">
-        <button id="open" type="button">Ouvrir la modale</button>
+      <section class="wb-grid" aria-label="Scénarios">
+        <button type="button" data-action="indeterminate">Chargement indéterminé</button>
+        <button type="button" data-action="simulate">Simuler une progression réelle</button>
+        <button type="button" data-action="track">LithaCoffeeLoader.track(promesse)</button>
+      </section>
 
-        <label>Progression <output id="pval">0 %</output>
-          <input id="progress" type="range" min="0" max="100" value="0" />
-        </label>
-
-        <fieldset>
-          <legend>État</legend>
-          <label><input type="radio" name="state" value="idle" checked /> Repos</label>
-          <label><input type="radio" name="state" value="pouring" /> Écoulement (déterminé)</label>
-          <label><input type="radio" name="state" value="indeterminate" /> Indéterminé</label>
-          <label><input type="radio" name="state" value="ready" /> Prêt</label>
-        </fieldset>
-
+      <section class="wb-grid" aria-label="Options">
         <label>Langue
-          <select id="lang">
+          <select id="locale">
             <option value="fr">Français</option>
             <option value="en">English</option>
           </select>
         </label>
-
         <label>Mouvement
           <select id="motion">
             <option value="auto">Auto (préférence système)</option>
-            <option value="full">Complet</option>
-            <option value="reduce">Réduit</option>
+            <option value="false">Complet</option>
+            <option value="true">Réduit</option>
           </select>
         </label>
-      </div>
+        <label>Message personnalisé
+          <input id="message" type="text" placeholder="(libellé par défaut)" />
+        </label>
+        <label>Couleur d'accent
+          <input id="accent" type="color" value="#9a5a2c" />
+        </label>
+        <fieldset>
+          <legend>Fermeture</legend>
+          <label><input type="checkbox" id="c-button" checked /> Bouton ×</label>
+          <label><input type="checkbox" id="c-escape" checked /> Touche Échap</label>
+          <label><input type="checkbox" id="c-backdrop" /> Clic sur le fond</label>
+          <label><input type="checkbox" id="autoclose" /> Fermeture auto 1,5 s après « prêt »</label>
+        </fieldset>
+      </section>
+
+      <section aria-label="Journal">
+        <h2>Événements</h2>
+        <ol id="log" class="wb-log" aria-live="off"></ol>
+      </section>
     </main>
     <script type="module" src="./workbench.js"></script>
   </body>

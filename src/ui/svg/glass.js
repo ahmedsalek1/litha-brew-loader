@@ -34,7 +34,7 @@ export function getGlass(drink) {
   const glass = GLASSES[drink];
   if (!glass) {
     throw new TypeError(
-      `Boisson inconnue « ${drink} ». Valeurs possibles : ${SUPPORTED_DRINKS.join(", ")}.`,
+      `[litha-brew-loader] Unknown drink "${drink}". Expected one of: ${SUPPORTED_DRINKS.join(", ")}.`,
     );
   }
   return glass;

@@ -27,25 +27,31 @@
   "type": "module",
   "main": "./dist/litha-brew-loader.umd.cjs",
   "module": "./dist/litha-brew-loader.js",
+  "types": "./types/index.d.ts",
   "exports": {
     ".": {
+      "types": "./types/index.d.ts",
       "import": "./dist/litha-brew-loader.js",
       "require": "./dist/litha-brew-loader.umd.cjs"
     },
+    "./style.css": "./dist/litha-brew-loader.css",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
+    "types",
     "README.md",
     "LICENSE"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "engines": {
     "node": ">=18"
   },
   "scripts": {
     "dev": "vite --config vite.demo.config.js",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-css.js",
     "build:demo": "vite build --config vite.demo.config.js",
     "preview:demo": "vite preview --config vite.demo.config.js",
     "test": "vitest run",

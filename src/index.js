@@ -1,4 +1,7 @@
 // Point d'entrée public de litha-brew-loader.
-// Étape 2 : uniquement la version, pour valider la chaîne test → build → démo.
-// La classe LithaCoffeeLoader sera ajoutée à l'étape 4.
+export { LithaCoffeeLoader } from "./core/LithaCoffeeLoader.js";
+export { registerLocale, availableLocales } from "./i18n/index.js";
+export { SUPPORTED_DRINKS } from "./ui/svg/glass.js";
+export { THEMES } from "./config/themes.js";
+
 export const VERSION = "0.1.0";

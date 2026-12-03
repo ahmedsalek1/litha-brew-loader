@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>smoke: running</title>
+  </head>
+  <body>
+    <h1>Test de fumée navigateur — litha-brew-loader</h1>
+    <p>Lancer : <code>npx vite --port 5200</code> puis ouvrir <code>/tests/browser/smoke.html</code>.</p>
+    <button id="trigger">déclencheur</button>
+    <pre id="out"></pre>
+    <script type="module">
+      import { LithaCoffeeLoader } from "/src/index.js";
+
+      const results = [];
+      const check = (name, ok, extra = "") => results.push(`${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  (" + extra + ")" : ""}`);
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const esc = (el) =>
+        el.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+
+      try {
+        const trigger = document.getElementById("trigger");
+        trigger.focus();
+
+        const l = new LithaCoffeeLoader({ locale: "fr" });
+        l.show();
+        const el = l.element;
+        check("showModal natif : dialog ouvert en modal", el.open && el.matches(":modal"));
+        check("focus initial sur le dialog", document.activeElement === el);
+        check("CSS injecté et appliqué", getComputedStyle(el.querySelector(".lcl-card")).borderRadius === "22px");
+        check("défilement bloqué", document.documentElement.style.overflow === "hidden");
+        check("arrière-plan inerte (élément hors modale non cliquable au focus)", (() => {
+          trigger.focus();
+          return document.activeElement !== trigger;
+        })());
+
+        await wait(1200);
+        const lvl = Number(el.style.getPropertyValue("--lcl-progress"));
+        check("mode indéterminé : le verre commence à se remplir", lvl > 0 && lvl < 0.9, `niveau ${lvl.toFixed(3)}`);
+
+        const liquid = el.querySelector(".lcl-liquid");
+        // On mesure la valeur finale du calcul CSS, pas une étape de la transition
+        // (en headless, l'horloge des transitions peut être figée).
+        liquid.style.transition = "none";
+        l.setProgress(55);
+        await wait(50);
+        const ty = new DOMMatrix(getComputedStyle(liquid).transform).f;
+        check("niveau du liquide suit la progression (translateY ≈ 16.2)", Math.abs(ty - 36 * 0.45) < 0.6, `ty=${ty.toFixed(2)}`);
+        check("aria-valuenow = 55", el.querySelector(".lcl-progress").getAttribute("aria-valuenow") === "55");
+
+        l.setProgress(100);
+        check("100 % → état prêt", l.state === "ready" && el.classList.contains("is-ready"));
+        check("focus sur « Savourer »", document.activeElement === el.querySelector('[data-lcl="action"]'));
+        check("bouton « Savourer » visible", getComputedStyle(el.querySelector(".lcl-actions")).display !== "none");
+
+        esc(el);
+        await wait(400);
+        check("Échap ferme (natif + interception)", !el.open && l.state === "hidden");
+        check("focus rendu au déclencheur", document.activeElement === trigger);
+        check("défilement restauré", document.documentElement.style.overflow === "");
+
+        const locked = new LithaCoffeeLoader({ closable: false });
+        locked.show();
+        esc(locked.element);
+        await wait(400);
+        check("closable:false : Échap ignoré", locked.element.open && locked.state === "brewing");
+        check("closable:false : croix masquée", getComputedStyle(locked.element.querySelector(".lcl-close")).display === "none");
+        locked.destroy();
+        check("destroy() retire le dialog", !document.querySelector(`#${CSS.escape(locked.element?.id ?? "x")}`) && locked.element === null);
+
+        l.show();
+        l.show();
+        check("aucune duplication après show() répétés", document.querySelectorAll("dialog.lcl").length === 1);
+        l.destroy();
+        check("plus aucun dialog après destroy()", document.querySelectorAll("dialog.lcl").length === 0);
+        check("une seule balise <style> injectée", document.querySelectorAll("style[data-litha-brew-loader]").length === 1);
+      } catch (e) {
+        results.push(`FAIL  exception: ${e.message}`);
+      }
+
+      const failed = results.filter((r) => r.startsWith("FAIL")).length;
+      document.getElementById("out").textContent = results.join("\n");
+      document.title = `smoke: ${failed === 0 ? "OK" : failed + " FAIL"} (${results.length} checks)`;
+    </script>
+  </body>
+</html>

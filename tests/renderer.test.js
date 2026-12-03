@@ -83,7 +83,7 @@ describe("renderer — sécurité et unicité", () => {
   });
 
   it("refuse une boisson inconnue avec un message explicite", () => {
-    expect(() => make({ drink: "thé" })).toThrow(/Boisson inconnue.*espresso/);
+    expect(() => make({ drink: "thé" })).toThrow(/Unknown drink "thé".*espresso/);
     expect(SUPPORTED_DRINKS).toContain("espresso");
   });
 });

@@ -1,87 +1,103 @@
-// Banc d'essai provisoire (étape 3) : manipule directement les classes d'état
-// et la variable --lcl-progress, comme le fera la classe LithaCoffeeLoader.
-// Paramètres d'URL (captures automatiques) : ?open&state=pouring&p=60&lang=en&motion=reduce
-import "../src/styles/index.css";
+// Banc d'essai provisoire (étape 4) : n'utilise que l'API publique.
+// Raccourci pour les captures : ?run=indeterminate|simulate|ready[&p=60]
 import "./demo.css";
-import { VERSION } from "../src/index.js";
-import { createLoaderDOM } from "../src/ui/renderer.js";
-import { getLabels } from "../src/i18n/index.js";
-import { uid } from "../src/ui/uid.js";
+import { LithaCoffeeLoader, VERSION } from "../src/index.js";
 
 const $ = (s) => document.querySelector(s);
-const params = new URLSearchParams(location.search);
 $("#version").textContent = VERSION;
 
-let refs = null;
-let labels = null;
+let loader = null;
+let simulation = null;
 
-const resolveMotion = (v) =>
-  v === "auto" ? (matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduce" : "full") : v;
+function log(text) {
+  const li = document.createElement("li");
+  li.textContent = `${new Date().toLocaleTimeString()} — ${text}`;
+  $("#log").prepend(li);
+}
 
-function build() {
-  const wasOpen = refs?.root.open;
-  refs?.root.remove();
-  labels = getLabels($("#lang").value);
-  refs = createLoaderDOM({
-    id: uid(),
-    drink: "espresso",
-    theme: "espresso",
-    labels,
-    motion: resolveMotion($("#motion").value),
+function options() {
+  const motion = $("#motion").value;
+  return {
+    locale: $("#locale").value,
+    message: $("#message").value.trim() || undefined,
+    colors: { accent: $("#accent").value, focus: $("#accent").value },
+    reducedMotion: motion === "auto" ? "auto" : motion === "true",
+    closable: {
+      button: $("#c-button").checked,
+      escape: $("#c-escape").checked,
+      backdrop: $("#c-backdrop").checked,
+    },
+    autoClose: $("#autoclose").checked ? 1500 : false,
+  };
+}
+
+function listen(l) {
+  l.on("show", () => log("show"));
+  l.on("progress", ({ value }) => log(`progress ${value}`));
+  l.on("complete", () => log("complete"));
+  l.on("hide", ({ reason }) => {
+    log(`hide (raison : ${reason})`);
+    clearInterval(simulation);
   });
-  document.body.append(refs.root);
-  refs.closeBtn.addEventListener("click", () => refs.root.close());
-  refs.actionBtn.addEventListener("click", () => refs.root.close());
-  applyProgress();
-  applyState();
-  if (wasOpen) open();
+  l.on("reset", () => log("reset"));
+  l.on("destroy", () => log("destroy"));
 }
 
-function open() {
-  refs.root.showModal();
-  refs.root.focus();
+/** Recrée le loader avec les options courantes (l'ancien est détruit proprement). */
+function fresh() {
+  clearInterval(simulation);
+  loader?.destroy();
+  loader = new LithaCoffeeLoader(options());
+  listen(loader);
+  return loader;
 }
 
-function applyProgress() {
-  const v = Number($("#progress").value);
-  $("#pval").textContent = `${v} %`;
-  refs.root.style.setProperty("--lcl-progress", String(v / 100));
-  refs.progress.setAttribute("aria-valuenow", String(v));
-  refs.percent.textContent = new Intl.NumberFormat($("#lang").value, { style: "percent" }).format(v / 100);
-}
+const scenarios = {
+  indeterminate() {
+    fresh().show();
+    // Fin simulée après 6 s : en vrai, ce serait la fin d'une requête.
+    simulation = setTimeout(() => loader.complete(), 6000);
+  },
+  simulate(start = 0) {
+    const l = fresh().setProgress(start).show();
+    let p = start;
+    simulation = setInterval(() => {
+      p = Math.min(100, p + 4 + Math.random() * 8);
+      l.setProgress(Math.round(p));
+      if (p >= 100) clearInterval(simulation);
+    }, 400);
+  },
+  async track() {
+    clearInterval(simulation);
+    loader?.destroy();
+    loader = null;
+    log("track() : tâche de 4 s");
+    try {
+      const value = await LithaCoffeeLoader.track(async (l) => {
+        listen(l);
+        for (let p = 0; p <= 90; p += 15) {
+          l.setProgress(p);
+          await new Promise((r) => setTimeout(r, 600));
+        }
+        return "données";
+      }, options());
+      log(`track() résolue avec « ${value} »`);
+    } catch (e) {
+      log(`track() rejetée : ${e.message}`);
+    }
+  },
+};
 
-function applyState() {
-  const state = document.querySelector('input[name="state"]:checked').value;
-  const cl = refs.root.classList;
-  cl.toggle("is-pouring", state === "pouring" || state === "indeterminate");
-  cl.toggle("is-indeterminate", state === "indeterminate");
-  cl.toggle("is-ready", state === "ready");
-  refs.title.textContent = state === "ready" ? labels.titleReady : labels.titleBrewing;
-  refs.message.textContent = state === "ready" ? labels.readyMessage : labels.message;
-  if (state === "ready") {
-    $("#progress").value = 100;
-    applyProgress();
-  }
-}
+document.querySelectorAll("[data-action]").forEach((btn) =>
+  btn.addEventListener("click", () => scenarios[btn.dataset.action]()),
+);
 
-$("#open").addEventListener("click", open);
-$("#progress").addEventListener("input", applyProgress);
-document.querySelectorAll('input[name="state"]').forEach((r) => r.addEventListener("change", applyState));
-$("#lang").addEventListener("change", build);
-$("#motion").addEventListener("change", build);
-
-// Préréglages via l'URL
-if (params.has("lang")) $("#lang").value = params.get("lang");
-if (params.has("motion")) $("#motion").value = params.get("motion");
-if (params.has("p")) $("#progress").value = params.get("p");
-if (params.has("state")) {
-  const radio = document.querySelector(`input[name="state"][value="${params.get("state")}"]`);
-  if (radio) radio.checked = true;
+// Raccourcis d'URL (captures automatiques)
+const params = new URLSearchParams(location.search);
+if (params.has("locale")) $("#locale").value = params.get("locale");
+const run = params.get("run");
+if (run === "indeterminate") fresh().show();
+if (run === "simulate") {
+  fresh().show().setProgress(Number(params.get("p") ?? 60));
 }
-build();
-if (params.has("open")) open();
-// Diagnostic pour les captures automatiques : élément ayant le focus.
-if (params.has("debugfocus")) {
-  const a = document.activeElement;
-  document.title = `focus=${a.tagName.toLowerCase()}${a.className ? "." + a.className : ""}`;
-}
+if (run === "ready") fresh().show().complete();
