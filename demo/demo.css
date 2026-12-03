@@ -1,96 +1,414 @@
+/* Page de démonstration. Palette Litha (mêmes valeurs que src/styles/themes.css). */
+:root {
+  --demo-amber: #d98532;
+  --demo-amber-deep: #a65f1e;
+  --demo-amber-soft: #e69a4e;
+  --demo-espresso: #29201c;
+  --demo-espresso-deep: #1a1411;
+  --demo-cream: #f5efe5;
+  --demo-white: #ffffff;
+  --demo-mocha: #6e5a4e;
+  --demo-sand: #eadbc6;
+  --demo-blush: #efd6cc;
+  --demo-line: rgb(41 32 28 / 0.12);
+  --demo-radius: 20px;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  font: 1rem/1.5 system-ui, sans-serif;
-  color: #2b1d16;
-  /* Rose pastel à gauche → café au lait au centre et à droite */
+  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--demo-espresso);
+  background: var(--demo-cream);
+}
+
+a {
+  color: var(--demo-amber-deep);
+  text-underline-offset: 3px;
+}
+
+code,
+pre {
+  font: 0.88rem/1.6 ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+:focus-visible {
+  outline: 3px solid var(--demo-amber-deep);
+  outline-offset: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--demo-espresso);
+  color: var(--demo-cream);
+  z-index: 10;
+}
+.skip:focus {
+  top: 12px;
+}
+
+.wrap {
+  width: min(100% - 40px, 1080px);
+  margin-inline: auto;
+}
+
+/* ───────── En-tête ───────── */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 88px 0 72px;
   background:
-    radial-gradient(ellipse 55% 70% at 0% 30%, #f6c9cf 0%, rgb(246 201 207 / 0) 70%),
-    radial-gradient(ellipse 60% 60% at 100% 100%, #cfae8c 0%, rgb(207 174 140 / 0) 70%),
-    linear-gradient(100deg, #f3cdd1 0%, #f1d6d0 30%, #ead8c4 55%, #e0c6a8 100%);
-  background-attachment: fixed;
+    radial-gradient(circle at 82% 46%, #fbe3b0 0 15%, #f2b866 30%, transparent 30.3%),
+    radial-gradient(circle at 104% -8%, var(--demo-blush) 0 24%, transparent 24.3%),
+    radial-gradient(circle at -6% 108%, var(--demo-sand) 0 30%, transparent 30.3%),
+    linear-gradient(170deg, var(--demo-white), var(--demo-cream) 70%);
+  border-bottom: 1px solid var(--demo-line);
 }
-/* Formes décoratives : grand cercle jaune pastel et halo rose, derrière le contenu */
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  border-radius: 50%;
-  pointer-events: none;
+.hero-inner {
+  position: relative;
+  max-width: 1080px;
 }
-body::before {
-  width: min(70vw, 620px);
-  aspect-ratio: 1;
-  top: 50%;
-  left: 50%;
-  translate: -20% -50%;
-  background: radial-gradient(circle at 40% 35%, #fdf2c9, #f5df98 70%);
-  box-shadow: 0 40px 90px -30px rgb(150 110 40 / 0.35);
-  opacity: 0.85;
+.hero-inner > * {
+  max-width: 620px;
 }
-body::after {
-  width: 420px;
-  aspect-ratio: 1;
-  top: -120px;
-  left: -140px;
-  background: radial-gradient(circle, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 70%);
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--demo-amber-deep);
 }
-.wb {
-  max-width: 640px;
-  margin: 40px auto;
-  padding: 32px 28px;
-  background: rgb(255 252 248 / 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgb(255 255 255 / 0.7);
-  border-radius: 24px;
-  box-shadow:
-    0 30px 70px -30px rgb(90 50 30 / 0.45),
-    0 2px 6px rgb(90 50 30 / 0.08);
+h1 {
+  margin: 0 0 14px;
+  font: 600 clamp(2.4rem, 6vw, 3.6rem)/1.08 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  letter-spacing: -0.01em;
 }
-@media (max-width: 680px) {
-  .wb {
-    margin: 0;
-    border-radius: 0;
-  }
+.lead {
+  margin: 0 0 28px;
+  font-size: 1.15rem;
+  color: var(--demo-mocha);
 }
-.wb h1 small {
-  font-size: 0.5em;
-  color: #725e52;
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
 }
-.wb-note {
-  padding: 10px 14px;
-  border-left: 4px solid #9a5a2c;
-  background: #faf6f1;
-}
-.wb-grid {
-  display: grid;
-  gap: 16px;
-  margin-bottom: 28px;
-}
-.wb-log {
-  max-height: 260px;
-  overflow: auto;
-  padding: 10px 10px 10px 36px;
-  background: #faf6f1;
-  font: 0.85rem/1.6 ui-monospace, Consolas, monospace;
-}
-.wb-grid label {
-  display: grid;
+.install {
+  display: inline-flex;
+  align-items: center;
   gap: 4px;
+  max-width: 100%;
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--demo-line);
+  border-radius: 999px;
+  background: var(--demo-white);
 }
-.wb-grid fieldset label {
-  display: block;
+.install code {
+  overflow-x: auto;
+  white-space: nowrap;
 }
-.wb button {
-  justify-self: start;
-  padding: 10px 20px;
+.version {
+  margin: 14px 0 0;
+  font-size: 0.85rem;
+  color: var(--demo-mocha);
+}
+
+/* ───────── Boutons ───────── */
+.btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 24px;
   border: 0;
   border-radius: 999px;
-  background: #9a5a2c;
-  color: #fff;
-  font: inherit;
+  background: var(--demo-amber);
+  color: var(--demo-espresso); /* blanc sur ambre : contraste insuffisant */
+  font-family: inherit;
+  font-size: 1rem;
   font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: 0 8px 18px -10px var(--demo-amber);
   cursor: pointer;
+  transition:
+    background-color 0.2s,
+    transform 0.2s;
+}
+.btn:hover {
+  background: var(--demo-amber-soft);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn small {
+  font-weight: 400;
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+.btn-ghost {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--demo-espresso);
+}
+.btn-ghost:hover {
+  background: rgb(41 32 28 / 0.06);
+}
+.copy,
+.link {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--demo-espresso);
+  color: var(--demo-cream);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.link {
+  background: transparent;
+  color: var(--demo-amber-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ───────── Sections ───────── */
+.section {
+  padding: 64px 0 8px;
+}
+h2 {
+  margin: 0 0 6px;
+  font: 600 1.9rem/1.2 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+h3 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+.section-lead {
+  margin: 0 0 24px;
+  color: var(--demo-mocha);
+}
+.panel {
+  padding: 22px;
+  border: 1px solid var(--demo-line);
+  border-radius: var(--demo-radius);
+  background: var(--demo-white);
+  box-shadow: 0 18px 40px -30px rgb(41 32 28 / 0.5);
+}
+
+/* ───────── Terrain de jeu ───────── */
+.pg {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 20px;
+  align-items: start;
+}
+.pg-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.pg-run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.pg-options label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+select,
+input[type="text"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid rgb(41 32 28 / 0.25);
+  border-radius: 12px;
+  background: var(--demo-cream);
+  color: inherit;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+input[type="color"] {
+  width: 52px;
+  height: 40px;
+  padding: 2px;
+  border: 1px solid rgb(41 32 28 / 0.25);
+  border-radius: 10px;
+  background: var(--demo-cream);
+  cursor: pointer;
+}
+fieldset {
+  margin: 0;
+  padding: 12px 16px 14px;
+  border: 1px solid rgb(41 32 28 / 0.18);
+  border-radius: 14px;
+}
+legend {
+  padding: 0 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.pg-options label.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  font-weight: 400;
+}
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--demo-amber-deep);
+}
+.scenarios {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.scenarios .btn {
+  padding-inline: 12px;
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.code-head h3 {
+  margin: 0;
+}
+.code-panel pre {
+  margin: 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  border-radius: 14px;
+  background: var(--demo-espresso);
+  color: var(--demo-cream);
+}
+.log {
+  max-height: 200px;
+  min-height: 60px;
+  margin: 0;
+  padding: 10px 14px 10px 34px;
+  overflow: auto;
+  border-radius: 12px;
+  background: var(--demo-cream);
+  font: 0.82rem/1.7 ui-monospace, Consolas, monospace;
+}
+.log time {
+  color: var(--demo-mocha);
+}
+
+/* ───────── Fonctionnalités ───────── */
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.features li {
+  position: relative;
+  padding: 22px 22px 18px;
+  border: 1px solid var(--demo-line);
+  border-radius: var(--demo-radius);
+  background: var(--demo-white);
+}
+.features li::before {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 4px;
+  margin-bottom: 14px;
+  border-radius: 2px;
+  background: var(--demo-amber);
+}
+.features p {
+  margin: 0;
+  color: var(--demo-mocha);
+}
+
+/* ───────── Pied de page ───────── */
+.footer {
+  margin-top: 72px;
+  padding: 32px 0 40px;
+  background: var(--demo-espresso);
+  color: var(--demo-cream);
+}
+.footer a {
+  color: #f2b866;
+}
+.footer p {
+  margin: 0 0 6px;
+}
+.footer .small {
+  font-size: 0.82rem;
+  color: #c2b2a3;
+}
+
+/* ───────── Responsive ───────── */
+@media (max-width: 860px) {
+  .pg {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .features {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hero {
+    background:
+      radial-gradient(circle at 100% 0%, var(--demo-blush) 0 22%, transparent 22.3%),
+      radial-gradient(circle at 92% 100%, #f2b866 0 18%, transparent 18.3%),
+      linear-gradient(170deg, var(--demo-white), var(--demo-cream) 70%);
+  }
+}
+@media (max-width: 560px) {
+  .hero {
+    padding: 56px 0 48px;
+  }
+  .field-row,
+  .features,
+  .scenarios {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .install {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
 }

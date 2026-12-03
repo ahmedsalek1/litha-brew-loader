@@ -1,4 +1,5 @@
-// Machine espresso automatique — dessin original (aucun logo de fabricant).
+// Machine espresso automatique — dessin original (aucun logo de fabricant ;
+// « LITHA » est un simple mot en texte, pas un logo officiel).
 // Repère : viewBox 0 0 240 300. Les couleurs viennent des variables CSS (thèmes).
 // Disposition (de haut en bas) : couvercles, panneau de commande avec écran,
 // bandeau métallique, tête de distribution, niche à tasse, bac d'égouttage.
@@ -86,6 +87,7 @@ export function machineBody(id) {
   const chrome = `url(#${id}-chrome)`;
   return `
     <circle class="lcl-halo" cx="120" cy="150" r="112" fill="url(#${id}-halo)"/>
+    <circle class="lcl-halo-ring" cx="120" cy="150" r="118"/>
     <ellipse class="lcl-shadow" cx="120" cy="289" rx="96" ry="7" filter="url(#${id}-soft)"/>
     <ellipse class="lcl-shadow-contact" cx="120" cy="287" rx="84" ry="2.4"/>
 
@@ -131,6 +133,7 @@ export function machineBody(id) {
 
     <!-- Bandeau métallique, niche à tasse, joues chromées biseautées -->
     <rect x="36" y="98" width="168" height="4.5" fill="${chrome}"/>
+    <rect class="lcl-brand-line" x="36" y="96.6" width="168" height="1.2"/>
     <rect x="64" y="112" width="112" height="140" rx="6" fill="url(#${id}-bay)"/>
     <rect class="lcl-bay-light" x="66" y="214" width="108" height="36" rx="5"/>
     <path d="M37 102.5 H86 V116 L69 148 H37 Z" fill="${chrome}"/>

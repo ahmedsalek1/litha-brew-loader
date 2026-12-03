@@ -1,60 +1,175 @@
-/* Jetons de design. Tous les visuels lisent ces variables : un thème = un bloc. */
+/* Jetons de design. Tous les visuels lisent ces variables : un thème = un bloc.
+
+   Identité Litha (approximations de design, pas les codes officiels de la marque) :
+   les 4 couleurs de base ci-dessous alimentent toutes les autres variables.
+   Modifier l'une d'elles suffit à propager le changement. Les noms historiques
+   (--lcl-accent, --lcl-machine…) sont conservés : l'option `colors` les cible. */
+.lcl,
+.lcl[data-theme="espresso"],
+.lcl[data-theme="espresso-dark"] {
+  /* ── Palette de base ─────────────────────────────────────────── */
+  --lcl-color-amber: #d98532;
+  --lcl-color-espresso: #29201c;
+  --lcl-color-cream: #f5efe5;
+  --lcl-color-white: #ffffff;
+
+  /* ── Nuances dérivées ────────────────────────────────────────── */
+  --lcl-color-amber-deep: #a65f1e; /* focus, ambre lisible sur crème (≥ 3:1) */
+  --lcl-color-amber-soft: #e69a4e; /* survol du bouton */
+  --lcl-color-amber-light: #f2b866; /* voyants allumés, cercle décoratif */
+  --lcl-color-amber-pale: #fbe3b0; /* cœur lumineux du cercle */
+  --lcl-color-espresso-deep: #120d0b;
+  --lcl-color-roast: #3b2f29;
+  --lcl-color-mocha: #6e5a4e;
+  --lcl-color-sand: #eadbc6; /* formes décoratives beige */
+  --lcl-color-blush: #efd6cc; /* rose poudré : couleur secondaire, discrète */
+  --lcl-color-silver: #b9bdc3;
+  --lcl-color-silver-light: #f3f5f7;
+  --lcl-color-silver-dark: #6c7077;
+}
+
+/* ═══ Thème clair (défaut) ═══════════════════════════════════════ */
 .lcl,
 .lcl[data-theme="espresso"] {
   --lcl-progress: 0;
   --lcl-cycle: 2.4s;
 
-  --lcl-backdrop: rgba(24, 15, 10, 0.58);
-  --lcl-surface: #faf6f1;
-  --lcl-text: #2b1d16;
-  --lcl-muted: #725e52;
-  --lcl-track: #ece2d8;
-  --lcl-accent: #9a5a2c;
-  --lcl-accent-strong: #7f4820;
-  --lcl-on-accent: #ffffff;
-  --lcl-focus: #9a5a2c;
+  --lcl-backdrop: rgba(41, 32, 28, 0.6);
+  --lcl-surface: var(--lcl-color-cream);
+  --lcl-surface-hi: var(--lcl-color-white);
+  --lcl-text: var(--lcl-color-espresso);
+  --lcl-muted: var(--lcl-color-mocha);
+  --lcl-track: #e6d9c7;
+  --lcl-accent: var(--lcl-color-amber);
+  --lcl-accent-strong: var(--lcl-color-amber-soft);
+  --lcl-on-accent: var(--lcl-color-espresso); /* blanc sur ambre < 4,5:1 */
+  --lcl-focus: var(--lcl-color-amber-deep);
   --lcl-radius: 22px;
 
-  /* Machine : graphite noir + métal brossé */
-  --lcl-machine: #222226;
-  --lcl-machine-mid: #2e2e33;
-  --lcl-machine-shade: #0b0b0d;
-  --lcl-chrome: #b9bdc3;
-  --lcl-chrome-light: #f3f5f7;
-  --lcl-chrome-dark: #6c7077;
-  --lcl-panel: #1d1d21;
-  --lcl-panel-deep: #070708;
-  --lcl-panel-edge: #4b4c53;
-  --lcl-gloss: rgba(255, 255, 255, 0.14);
-  --lcl-tile: #202024;
-  --lcl-tile-edge: #44454d;
-  --lcl-glyph: #c4c6cc;
-  --lcl-bay-top: #050506;
-  --lcl-bay: #26262b;
-  --lcl-handle: #161517;
-  --lcl-led-off: #3a3a40;
-  --lcl-led-power: #f2a541;
-  --lcl-led-ready: #74d39a;
+  /* Fond de la carte : formes décoratives et ombres */
+  --lcl-bg-shape: var(--lcl-color-sand);
+  --lcl-bg-shape-alt: var(--lcl-color-blush);
+  --lcl-bg-glow: rgba(217, 133, 50, 0.14);
+  --lcl-card-shadow: rgba(41, 32, 28, 0.45);
+  --lcl-card-edge: rgba(255, 255, 255, 0.7);
+  --lcl-shadow: rgba(41, 26, 18, 0.34);
+  --lcl-shadow-contact: rgba(18, 13, 11, 0.45);
 
-  /* Écran de la machine */
-  --lcl-screen: #2c86c4;
-  --lcl-screen-hi: #8fd2f6;
-  --lcl-screen-ink: #ffffff;
-  --lcl-screen-glow: rgba(110, 195, 245, 0.75);
+  /* Machine : brun espresso très foncé, reflets métallisés */
+  --lcl-machine: #2b221e;
+  --lcl-machine-mid: var(--lcl-color-roast);
+  --lcl-machine-shade: var(--lcl-color-espresso-deep);
+  --lcl-chrome: var(--lcl-color-silver);
+  --lcl-chrome-light: var(--lcl-color-silver-light);
+  --lcl-chrome-dark: var(--lcl-color-silver-dark);
+  --lcl-panel: #221a17;
+  --lcl-panel-deep: #0c0908;
+  --lcl-panel-edge: #4a3d36;
+  --lcl-gloss: rgba(255, 255, 255, 0.13);
+  --lcl-tile: #241c18;
+  --lcl-tile-edge: rgba(217, 133, 50, 0.45);
+  --lcl-glyph: #e9dccb;
+  --lcl-bay-top: #0b0807;
+  --lcl-bay: #2b221e;
+  --lcl-bay-light: rgba(217, 133, 50, 0.09);
+  --lcl-handle: #1a1412;
+  --lcl-led-off: #3d302a;
+  --lcl-led-power: var(--lcl-color-amber);
+  --lcl-led-ready: var(--lcl-color-amber-light);
+  --lcl-brand: var(--lcl-color-amber); /* mot « LITHA », filets, touches */
 
-  /* Décor : halo jaune pastel derrière la machine */
-  --lcl-halo: #f6e3a1;
-  --lcl-halo-hi: #fdf4d2;
+  /* Écran de la machine : verre espresso, encre crème, barre ambre */
+  --lcl-screen: #1a1310;
+  --lcl-screen-hi: #3a2a21;
+  --lcl-screen-ink: var(--lcl-color-cream);
+  --lcl-screen-accent: var(--lcl-color-amber);
+  --lcl-screen-glow: rgba(217, 133, 50, 0.7);
+
+  /* Décor : cercle jaune-orangé derrière la machine */
+  --lcl-halo: var(--lcl-color-amber-light);
+  --lcl-halo-hi: var(--lcl-color-amber-pale);
+  --lcl-halo-ring: rgba(217, 133, 50, 0.35);
 
   /* Café et verre */
-  --lcl-coffee: #2f170c;
-  --lcl-coffee-light: #7a4322;
-  --lcl-crema: #b8743a;
-  --lcl-crema-light: #e3ab6b;
+  --lcl-coffee: #2e1a10;
+  --lcl-coffee-light: #6b3e22;
+  --lcl-crema: #c27f45;
+  --lcl-crema-light: #e8b67e;
   --lcl-glass: rgba(255, 255, 255, 0.12);
   --lcl-glass-hi: rgba(255, 255, 255, 0.55);
-  --lcl-glass-edge: rgba(40, 32, 30, 0.42);
+  --lcl-glass-edge: rgba(41, 32, 28, 0.42);
   --lcl-steam: rgba(255, 255, 255, 0.9);
+  --lcl-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --lcl-font-title: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+/* ═══ Thème sombre (theme: "espresso-dark") ══════════════════════ */
+.lcl[data-theme="espresso-dark"] {
+  --lcl-progress: 0;
+  --lcl-cycle: 2.4s;
+
+  --lcl-backdrop: rgba(8, 5, 4, 0.72);
+  --lcl-surface: #1f1815;
+  --lcl-surface-hi: #2a211d;
+  --lcl-text: var(--lcl-color-cream);
+  --lcl-muted: #c2b2a3;
+  --lcl-track: #3a2e28;
+  --lcl-accent: var(--lcl-color-amber);
+  --lcl-accent-strong: var(--lcl-color-amber-soft);
+  --lcl-on-accent: var(--lcl-color-espresso);
+  --lcl-focus: var(--lcl-color-amber-light);
+  --lcl-radius: 22px;
+
+  --lcl-bg-shape: rgba(217, 133, 50, 0.1);
+  --lcl-bg-shape-alt: rgba(239, 214, 204, 0.06);
+  --lcl-bg-glow: rgba(217, 133, 50, 0.16);
+  --lcl-card-shadow: rgba(0, 0, 0, 0.7);
+  --lcl-card-edge: rgba(245, 239, 229, 0.08);
+  --lcl-shadow: rgba(0, 0, 0, 0.55);
+  --lcl-shadow-contact: rgba(0, 0, 0, 0.6);
+
+  /* Machine un cran plus claire pour se détacher du fond sombre */
+  --lcl-machine: #2f2521;
+  --lcl-machine-mid: #45372f;
+  --lcl-machine-shade: var(--lcl-color-espresso-deep);
+  --lcl-chrome: var(--lcl-color-silver);
+  --lcl-chrome-light: var(--lcl-color-silver-light);
+  --lcl-chrome-dark: var(--lcl-color-silver-dark);
+  --lcl-panel: #241c19;
+  --lcl-panel-deep: #0c0908;
+  --lcl-panel-edge: #54463e;
+  --lcl-gloss: rgba(255, 255, 255, 0.13);
+  --lcl-tile: #271e1a;
+  --lcl-tile-edge: rgba(217, 133, 50, 0.5);
+  --lcl-glyph: #e9dccb;
+  --lcl-bay-top: #0b0807;
+  --lcl-bay: #2f2521;
+  --lcl-bay-light: rgba(217, 133, 50, 0.12);
+  --lcl-handle: #1a1412;
+  --lcl-led-off: #3d302a;
+  --lcl-led-power: var(--lcl-color-amber);
+  --lcl-led-ready: var(--lcl-color-amber-light);
+  --lcl-brand: var(--lcl-color-amber);
+
+  --lcl-screen: #1a1310;
+  --lcl-screen-hi: #3a2a21;
+  --lcl-screen-ink: var(--lcl-color-cream);
+  --lcl-screen-accent: var(--lcl-color-amber);
+  --lcl-screen-glow: rgba(217, 133, 50, 0.75);
+
+  /* Cercle ambré, plus profond, pour garder la machine lisible */
+  --lcl-halo: #8f4f1d;
+  --lcl-halo-hi: var(--lcl-color-amber);
+  --lcl-halo-ring: rgba(242, 184, 102, 0.3);
+
+  --lcl-coffee: #2e1a10;
+  --lcl-coffee-light: #6b3e22;
+  --lcl-crema: #c27f45;
+  --lcl-crema-light: #e8b67e;
+  --lcl-glass: rgba(255, 255, 255, 0.1);
+  --lcl-glass-hi: rgba(255, 255, 255, 0.5);
+  --lcl-glass-edge: rgba(245, 239, 229, 0.4);
+  --lcl-steam: rgba(255, 255, 255, 0.8);
   --lcl-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --lcl-font-title: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 }

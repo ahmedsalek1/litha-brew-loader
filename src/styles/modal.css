@@ -38,9 +38,19 @@ dialog.lcl::backdrop {
   overflow-y: auto;
   padding: 28px 24px 22px;
   border-radius: var(--lcl-radius);
-  background: var(--lcl-surface);
+  /* Fond premium : grandes formes beige et rosée, lueur ambrée derrière la
+     machine, dégradé crème. Purement décoratif (aucun élément ajouté). */
+  background-color: var(--lcl-surface);
+  background-image:
+    radial-gradient(circle at 50% 30%, var(--lcl-bg-glow), transparent 55%),
+    radial-gradient(circle at 104% -4%, var(--lcl-bg-shape-alt) 0 31%, transparent 31.4%),
+    radial-gradient(circle at -12% 86%, var(--lcl-bg-shape) 0 40%, transparent 40.4%),
+    radial-gradient(circle at 112% 112%, var(--lcl-bg-shape-alt) 0 22%, transparent 22.4%),
+    linear-gradient(170deg, var(--lcl-surface-hi, var(--lcl-surface)) 0%, var(--lcl-surface) 55%);
+  background-repeat: no-repeat;
   box-shadow:
-    0 28px 60px -24px rgba(20, 10, 5, 0.6),
+    inset 0 1px 0 var(--lcl-card-edge, transparent),
+    0 28px 60px -24px var(--lcl-card-shadow, rgba(20, 10, 5, 0.6)),
     0 2px 6px rgba(20, 10, 5, 0.12);
 }
 
@@ -122,6 +132,8 @@ dialog.lcl::backdrop {
   background: var(--lcl-accent);
   color: var(--lcl-on-accent);
   font: 600 1rem/1 var(--lcl-font);
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 16px -8px var(--lcl-accent);
   cursor: pointer;
   transition:
     background-color 0.2s,

@@ -34,24 +34,32 @@
 .lcl-c-glass-hi { stop-color: var(--lcl-glass-hi); }
 
 /* Décor et ombres */
-.lcl-shadow { fill: rgba(20, 12, 8, 0.38); }
-.lcl-shadow-contact { fill: rgba(10, 6, 4, 0.45); }
+.lcl-shadow { fill: var(--lcl-shadow, rgba(20, 12, 8, 0.38)); }
+.lcl-shadow-contact { fill: var(--lcl-shadow-contact, rgba(10, 6, 4, 0.45)); }
+.lcl-halo-ring {
+  fill: none;
+  stroke: var(--lcl-halo-ring, transparent);
+  stroke-width: 0.8;
+  stroke-dasharray: 1.5 4;
+}
+/* Filet ambré : signature Litha sur la carrosserie */
+.lcl-brand-line { fill: var(--lcl-brand, var(--lcl-accent)); }
 .lcl-lid-seam { fill: var(--lcl-machine-shade); }
 
 /* Panneau de commande */
 .lcl-panel-edge { fill: var(--lcl-panel-edge); }
 .lcl-wordmark {
-  fill: var(--lcl-glyph);
+  fill: var(--lcl-brand, var(--lcl-glyph));
   font: 600 5.2px/1 var(--lcl-font);
-  letter-spacing: 2.2px;
-  opacity: 0.85;
+  letter-spacing: 2.4px;
+  opacity: 0.92;
 }
 .lcl-tile {
   fill: var(--lcl-tile);
   stroke: var(--lcl-tile-edge);
   stroke-width: 0.6;
 }
-.lcl-tile-label { fill: var(--lcl-glyph); opacity: 0.35; }
+.lcl-tile-label { fill: var(--lcl-brand, var(--lcl-glyph)); opacity: 0.75; }
 .lcl-glyph {
   fill: none;
   stroke: var(--lcl-glyph);
@@ -62,11 +70,11 @@
 .lcl-glyph-coffee.is-milk { fill: var(--lcl-crema-light, var(--lcl-crema)); }
 .lcl-nav path {
   fill: none;
-  stroke: var(--lcl-glyph);
+  stroke: var(--lcl-brand, var(--lcl-glyph));
   stroke-width: 0.9;
   stroke-linecap: round;
   stroke-linejoin: round;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 /* Écran */
@@ -83,7 +91,7 @@
 .lcl-screen-check { stroke-width: 1.8; opacity: 0; }
 .lcl-screen-track { fill: var(--lcl-screen-ink); opacity: 0.3; }
 .lcl-screen-bar {
-  fill: var(--lcl-screen-ink);
+  fill: var(--lcl-screen-accent, var(--lcl-screen-ink));
   transform-box: fill-box;
   transform-origin: 0 50%;
   transform: scaleX(var(--lcl-progress));
@@ -99,7 +107,7 @@
 }
 
 /* Carrosserie */
-.lcl-bay-light { fill: rgba(255, 255, 255, 0.05); }
+.lcl-bay-light { fill: var(--lcl-bay-light, rgba(255, 255, 255, 0.05)); }
 .lcl-edge-hi {
   fill: none;
   stroke: rgba(255, 255, 255, 0.55);

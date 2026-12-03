@@ -1,5 +1,5 @@
 export type Drink = "espresso";
-export type Theme = "espresso";
+export type Theme = "espresso" | "espresso-dark";
 export type LoaderState = "idle" | "brewing" | "ready" | "hidden" | "destroyed";
 export type ProgressMode = "indeterminate" | "determinate";
 export type HideReason = "api" | "button" | "action" | "escape" | "backdrop" | "auto" | "destroy";

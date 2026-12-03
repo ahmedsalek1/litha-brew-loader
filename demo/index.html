@@ -3,56 +3,197 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Litha Brew Loader — Banc d'essai</title>
+    <meta
+      name="description"
+      content="Litha Brew Loader : un loader JavaScript accessible où une machine à espresso remplit un verre au rythme de votre chargement."
+    />
+    <meta name="theme-color" content="#29201c" />
+    <title>Litha Brew Loader — Démo</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23d98532'/%3E%3Cpath d='M9 12h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z' fill='%2329201c'/%3E%3Cpath d='M21 13.5h1.5a2.5 2.5 0 0 1 0 5H21' fill='none' stroke='%2329201c' stroke-width='1.6'/%3E%3C/svg%3E"
+    />
   </head>
   <body>
-    <main class="wb">
-      <h1>Litha Brew Loader <small>v<span id="version">?</span></small></h1>
-      <p class="wb-note">
-        Banc d'essai provisoire (étape 4) : chaque bouton appelle l'API publique
-        <code>LithaCoffeeLoader</code>. La démo finale arrive à l'étape 7.
-      </p>
+    <a class="skip" href="#playground">Aller au terrain de jeu</a>
 
-      <section class="wb-grid" aria-label="Scénarios">
-        <button type="button" data-action="indeterminate">Chargement indéterminé</button>
-        <button type="button" data-action="simulate">Simuler une progression réelle</button>
-        <button type="button" data-action="track">LithaCoffeeLoader.track(promesse)</button>
+    <header class="hero">
+      <div class="wrap hero-inner">
+        <p class="eyebrow">Nuit de l'Info 2026 · défi « Litha Coffee Loading »</p>
+        <h1>Litha Brew Loader</h1>
+        <p class="lead">
+          Un loader JavaScript où une machine à espresso remplit un verre au rythme de votre
+          chargement. Accessible, sans dépendance, utilisable avec ou sans framework.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn" data-action="simulate">Lancer une préparation</button>
+          <a class="btn btn-ghost" href="#playground">Personnaliser</a>
+        </div>
+        <div class="install">
+          <code id="install-cmd">npm install litha-brew-loader</code>
+          <button type="button" class="copy" data-copy="#install-cmd" aria-label="Copier la commande d'installation">
+            Copier
+          </button>
+        </div>
+        <p class="version">Version <span id="version">?</span></p>
+      </div>
+    </header>
+
+    <main>
+      <section id="playground" class="wrap section" aria-labelledby="pg-title">
+        <h2 id="pg-title">Terrain de jeu</h2>
+        <p class="section-lead">Réglez les options, lancez un scénario : le code correspondant s'affiche en dessous.</p>
+
+        <div class="pg">
+          <form class="panel pg-options" id="options" aria-label="Options du loader">
+            <div class="field-row">
+              <label>Thème
+                <select id="theme">
+                  <option value="espresso">Clair (espresso)</option>
+                  <option value="espresso-dark">Sombre (espresso-dark)</option>
+                </select>
+              </label>
+              <label>Langue
+                <select id="locale">
+                  <option value="fr">Français</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
+            </div>
+            <div class="field-row">
+              <label>Mouvement
+                <select id="motion">
+                  <option value="auto">Auto (préférence système)</option>
+                  <option value="false">Complet</option>
+                  <option value="true">Réduit</option>
+                </select>
+              </label>
+              <label>Vitesse d'animation
+                <select id="duration">
+                  <option value="1600">Rapide</option>
+                  <option value="2400" selected>Normale</option>
+                  <option value="3600">Calme</option>
+                </select>
+              </label>
+            </div>
+            <label>Message pendant la préparation
+              <input id="message" type="text" placeholder="(libellé par défaut)" maxlength="80" />
+            </label>
+            <label>Message une fois prêt
+              <input id="readyMessage" type="text" placeholder="(libellé par défaut)" maxlength="80" />
+            </label>
+            <label class="color-field">Couleur d'accent
+              <span class="color-row">
+                <input id="accent" type="color" value="#d98532" />
+                <button type="button" class="link" id="accent-reset">Rétablir l'ambre Litha</button>
+              </span>
+            </label>
+            <fieldset>
+              <legend>Fermeture</legend>
+              <label class="check"><input type="checkbox" id="c-button" checked /> Bouton ×</label>
+              <label class="check"><input type="checkbox" id="c-escape" checked /> Touche Échap</label>
+              <label class="check"><input type="checkbox" id="c-backdrop" /> Clic sur le fond</label>
+              <label class="check"><input type="checkbox" id="autoclose" /> Fermeture auto 1,5 s après « prêt »</label>
+            </fieldset>
+          </form>
+
+          <div class="pg-run">
+            <div class="panel">
+              <h3>Scénarios</h3>
+              <div class="scenarios">
+                <button type="button" class="btn" data-action="indeterminate">
+                  Durée inconnue
+                  <small>fin simulée après 6 s</small>
+                </button>
+                <button type="button" class="btn" data-action="simulate">
+                  Progression réelle
+                  <small>0 → 100 %</small>
+                </button>
+                <button type="button" class="btn" data-action="track">
+                  track(promesse)
+                  <small>tâche de 4 s</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="panel code-panel">
+              <div class="code-head">
+                <h3>Code</h3>
+                <button type="button" class="copy" data-copy="#code" aria-label="Copier le code">Copier</button>
+              </div>
+              <pre><code id="code"></code></pre>
+            </div>
+
+            <div class="panel">
+              <div class="code-head">
+                <h3>Événements</h3>
+                <button type="button" class="link" id="log-clear">Effacer</button>
+              </div>
+              <ol id="log" class="log" aria-live="off"></ol>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <section class="wb-grid" aria-label="Options">
-        <label>Langue
-          <select id="locale">
-            <option value="fr">Français</option>
-            <option value="en">English</option>
-          </select>
-        </label>
-        <label>Mouvement
-          <select id="motion">
-            <option value="auto">Auto (préférence système)</option>
-            <option value="false">Complet</option>
-            <option value="true">Réduit</option>
-          </select>
-        </label>
-        <label>Message personnalisé
-          <input id="message" type="text" placeholder="(libellé par défaut)" />
-        </label>
-        <label>Couleur d'accent
-          <input id="accent" type="color" value="#9a5a2c" />
-        </label>
-        <fieldset>
-          <legend>Fermeture</legend>
-          <label><input type="checkbox" id="c-button" checked /> Bouton ×</label>
-          <label><input type="checkbox" id="c-escape" checked /> Touche Échap</label>
-          <label><input type="checkbox" id="c-backdrop" /> Clic sur le fond</label>
-          <label><input type="checkbox" id="autoclose" /> Fermeture auto 1,5 s après « prêt »</label>
-        </fieldset>
+      <section class="wrap section" aria-labelledby="ft-title">
+        <h2 id="ft-title">Dans la tasse</h2>
+        <ul class="features">
+          <li>
+            <h3>Deux modes</h3>
+            <p>Durée inconnue (le café coule en boucle) ou progression réelle de 0 à 100 % avec <code>setProgress()</code>.</p>
+          </li>
+          <li>
+            <h3>Accessible</h3>
+            <p>Modale native, focus géré, annonces pour lecteurs d'écran, touche Échap, mode contraste élevé.</p>
+          </li>
+          <li>
+            <h3>Mouvement réduit</h3>
+            <p>Respecte <code>prefers-reduced-motion</code> : plus d'animation décorative, l'information reste visible.</p>
+          </li>
+          <li>
+            <h3>Sans dépendance</h3>
+            <p>JavaScript pur, utilisable avec ou sans framework. ES module, UMD, types TypeScript.</p>
+          </li>
+          <li>
+            <h3>Personnalisable</h3>
+            <p>Thèmes clair et sombre, couleurs, messages, langues (fr, en, et les vôtres), vitesse.</p>
+          </li>
+          <li>
+            <h3>Léger</h3>
+            <p>Dessin SVG original, animations limitées à <code>transform</code> et <code>opacity</code>, CSS injecté une seule fois.</p>
+          </li>
+        </ul>
       </section>
 
-      <section aria-label="Journal">
-        <h2>Événements</h2>
-        <ol id="log" class="wb-log" aria-live="off"></ol>
+      <section class="wrap section" aria-labelledby="qs-title">
+        <h2 id="qs-title">En trois lignes</h2>
+        <div class="panel code-panel">
+          <pre><code>import { LithaCoffeeLoader } from "litha-brew-loader";
+
+const data = await LithaCoffeeLoader.track(
+  fetch("/api/data").then((r) =&gt; r.json()),
+);</code></pre>
+        </div>
+        <p class="section-lead">
+          Toutes les options, l'API et la personnalisation sont dans la
+          <a href="https://github.com/ahmedsalek1/litha-brew-loader#readme">documentation</a>.
+        </p>
       </section>
     </main>
-    <script type="module" src="./workbench.js"></script>
+
+    <footer class="footer">
+      <div class="wrap">
+        <p>
+          <a href="https://github.com/ahmedsalek1/litha-brew-loader">GitHub</a> ·
+          <a href="https://www.npmjs.com/package/litha-brew-loader">npm</a> · Licence MIT
+        </p>
+        <p class="small">
+          Couleurs inspirées de l'univers Litha Espresso (approximations de design, pas les codes
+          officiels de la marque). Illustration originale.
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="./demo.js"></script>
   </body>
 </html>
