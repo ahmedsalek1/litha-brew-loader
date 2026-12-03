@@ -1,6 +1,15 @@
 // Validation des options et des arguments. Toute erreur est une TypeError
 // préfixée, avec la valeur reçue et les valeurs attendues.
-import { DEFAULTS, CLOSABLE_DEFAULTS, DURATION_RANGE, MODES, COLOR_VARS, EVENTS } from "./defaults.js";
+import {
+  DEFAULTS,
+  CLOSABLE_DEFAULTS,
+  DURATION_RANGE,
+  MESSAGE_INTERVAL_RANGE,
+  DEFAULT_VOLUME,
+  MODES,
+  COLOR_VARS,
+  EVENTS,
+} from "./defaults.js";
 import { THEMES } from "./themes.js";
 import { SUPPORTED_DRINKS } from "../ui/svg/glass.js";
 import { getLabels } from "../i18n/index.js";
@@ -74,6 +83,30 @@ function validateLabels(labels) {
   return { ...labels };
 }
 
+/** Liste de messages : tableau non vide de chaînes non vides (copie figée). */
+export function validateMessages(list, name = "messages") {
+  if (!Array.isArray(list) || list.length === 0) fail(`"${name}" must be a non-empty array of strings.`);
+  for (const m of list) {
+    if (typeof m !== "string" || !m.trim()) fail(`"${name}" must only contain non-empty strings.`);
+  }
+  return Object.freeze([...list]);
+}
+
+/** false | true | { volume } → false | { volume } */
+function normalizeSound(sound) {
+  if (sound === false) return false;
+  if (sound === true) return Object.freeze({ volume: DEFAULT_VOLUME });
+  if (!isPlainObject(sound)) fail(`"sound" must be a boolean or { volume }, received ${show(sound)}.`);
+  for (const k of Object.keys(sound)) {
+    if (k !== "volume") fail(`Unknown "sound" option "${k}". Allowed: volume.`);
+  }
+  const volume = sound.volume ?? DEFAULT_VOLUME;
+  if (typeof volume !== "number" || !Number.isFinite(volume) || volume < 0 || volume > 1) {
+    fail(`"sound.volume" must be a number between 0 and 1, received ${show(volume)}.`);
+  }
+  return Object.freeze({ volume });
+}
+
 /** Fusionne avec les valeurs par défaut, valide et renvoie des options figées. */
 export function normalizeOptions(input = {}) {
   if (!isPlainObject(input)) fail("Options must be a plain object.");
@@ -103,6 +136,19 @@ export function normalizeOptions(input = {}) {
   }
 
   o.closable = normalizeClosable(o.closable);
+
+  if (typeof o.humor !== "boolean") fail(`"humor" must be a boolean.`);
+  if (o.messages !== undefined) o.messages = validateMessages(o.messages);
+  const [imin, imax] = MESSAGE_INTERVAL_RANGE;
+  if (
+    typeof o.messageInterval !== "number" ||
+    !Number.isFinite(o.messageInterval) ||
+    o.messageInterval < imin ||
+    o.messageInterval > imax
+  ) {
+    fail(`"messageInterval" must be a number of milliseconds between ${imin} and ${imax}, received ${show(o.messageInterval)}.`);
+  }
+  o.sound = normalizeSound(o.sound);
 
   if (o.autoClose !== false && (typeof o.autoClose !== "number" || !Number.isFinite(o.autoClose) || o.autoClose < 0)) {
     fail(`"autoClose" must be false or a delay in ms (>= 0), received ${show(o.autoClose)}.`);

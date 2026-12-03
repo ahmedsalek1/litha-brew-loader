@@ -46,6 +46,13 @@
 
         <div class="pg">
           <form class="panel pg-options" id="options" aria-label="Options du loader">
+            <label>Boisson
+              <select id="drink">
+                <option value="espresso">Espresso</option>
+                <option value="lungo">Café long (lungo)</option>
+                <option value="cappuccino">Cappuccino</option>
+              </select>
+            </label>
             <div class="field-row">
               <label>Thème
                 <select id="theme">
@@ -88,6 +95,11 @@
                 <button type="button" class="link" id="accent-reset">Rétablir l'ambre Litha</button>
               </span>
             </label>
+            <fieldset>
+              <legend>Ambiance</legend>
+              <label class="check"><input type="checkbox" id="humor" /> Messages humoristiques</label>
+              <label class="check"><input type="checkbox" id="sound" /> Son (écoulement + carillon)</label>
+            </fieldset>
             <fieldset>
               <legend>Fermeture</legend>
               <label class="check"><input type="checkbox" id="c-button" checked /> Bouton ×</label>
@@ -139,6 +151,10 @@
         <h2 id="ft-title">Dans la tasse</h2>
         <ul class="features">
           <li>
+            <h3>Trois boissons</h3>
+            <p>Espresso, café long et cappuccino (lait, mousse et cacao) : chaque récipient a sa forme et son niveau.</p>
+          </li>
+          <li>
             <h3>Deux modes</h3>
             <p>Durée inconnue (le café coule en boucle) ou progression réelle de 0 à 100 % avec <code>setProgress()</code>.</p>
           </li>
@@ -152,17 +168,70 @@
           </li>
           <li>
             <h3>Sans dépendance</h3>
-            <p>JavaScript pur, utilisable avec ou sans framework. ES module, UMD, types TypeScript.</p>
+            <p>JavaScript pur. ES module, UMD, types TypeScript, et intégrations React, Vue et Angular.</p>
           </li>
           <li>
             <h3>Personnalisable</h3>
             <p>Thèmes clair et sombre, couleurs, messages, langues (fr, en, et les vôtres), vitesse.</p>
           </li>
           <li>
+            <h3>Effets visuels</h3>
+            <p>Vapeur, crème, mousse ondulante, cacao saupoudré, dernières gouttes et grains de café qui flottent.</p>
+          </li>
+          <li>
+            <h3>Humour et son</h3>
+            <p>Messages humoristiques et ambiance sonore synthétisée (sans fichier), désactivés par défaut.</p>
+          </li>
+          <li>
             <h3>Léger</h3>
             <p>Dessin SVG original, animations limitées à <code>transform</code> et <code>opacity</code>, CSS injecté une seule fois.</p>
           </li>
         </ul>
+      </section>
+
+      <section class="wrap section" aria-labelledby="fw-title">
+        <h2 id="fw-title">Intégrations</h2>
+        <p class="section-lead">Le composant fonctionne partout ; ces sous-modules gèrent en plus la création et la destruction avec votre framework.</p>
+        <div class="frameworks">
+          <div class="panel code-panel">
+            <h3>React</h3>
+            <pre><code>import { LithaLoader } from "litha-brew-loader/react";
+
+&lt;LithaLoader
+  open={loading}
+  progress={percent}
+  done={finished}
+  options={{ drink: "lungo" }}
+  onHide={() =&gt; setLoading(false)}
+/&gt;</code></pre>
+          </div>
+          <div class="panel code-panel">
+            <h3>Vue 3</h3>
+            <pre><code>import { LithaLoader } from "litha-brew-loader/vue";
+
+&lt;LithaLoader
+  :open="loading"
+  :progress="percent"
+  :done="finished"
+  :options="{ drink: 'cappuccino' }"
+  @hide="loading = false"
+/&gt;</code></pre>
+          </div>
+          <div class="panel code-panel">
+            <h3>Angular</h3>
+            <pre><code>import { injectLithaLoader } from "litha-brew-loader/angular";
+
+export class SaveButton {
+  loader = injectLithaLoader({ humor: true });
+
+  async save() {
+    this.loader.show();
+    await this.api.save();
+    this.loader.complete();
+  }
+}</code></pre>
+          </div>
+        </div>
       </section>
 
       <section class="wrap section" aria-labelledby="qs-title">

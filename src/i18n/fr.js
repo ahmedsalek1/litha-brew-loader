@@ -7,4 +7,5 @@ export default {
   close: "Fermer",
   enjoy: "Savourer",
   progressLabel: "Progression de la préparation",
+  sound: "Son",
 };

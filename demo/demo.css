@@ -330,6 +330,16 @@ input[type="checkbox"] {
   color: var(--demo-mocha);
 }
 
+/* ───────── Intégrations ───────── */
+.frameworks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.frameworks h3 {
+  margin-bottom: 12px;
+}
+
 /* ───────── Fonctionnalités ───────── */
 .features {
   display: grid;
@@ -385,6 +395,9 @@ input[type="checkbox"] {
   }
   .features {
     grid-template-columns: 1fr 1fr;
+  }
+  .frameworks {
+    grid-template-columns: minmax(0, 1fr);
   }
   .hero {
     background:

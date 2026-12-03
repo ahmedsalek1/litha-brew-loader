@@ -3,6 +3,10 @@
 // textContent / setAttribute (pas de risque XSS via un message personnalisé).
 import { sceneSVG } from "./svg/scene.js";
 
+// Haut-parleur ; les ondes ou la barre s'affichent selon aria-pressed (CSS).
+const SOUND_ICON =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="lcl-ico-speaker" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="lcl-ico-on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="lcl-ico-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+
 const CLOSE_ICON =
   '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
@@ -15,6 +19,7 @@ const CLOSE_ICON =
  * @param {string} [o.message]  message personnalisé
  * @param {"full"|"reduce"} [o.motion]
  * @param {boolean} [o.closeButton]
+ * @param {boolean} [o.soundButton]
  */
 export function createLoaderDOM({
   id,
@@ -24,6 +29,7 @@ export function createLoaderDOM({
   message,
   motion = "full",
   closeButton = true,
+  soundButton = false,
 }) {
   const root = document.createElement("dialog");
   root.className = "lcl";
@@ -44,6 +50,7 @@ export function createLoaderDOM({
   root.innerHTML = `
     <div class="lcl-card">
       <button type="button" class="lcl-close" data-lcl="close">${CLOSE_ICON}</button>
+      <button type="button" class="lcl-sound" data-lcl="sound" aria-pressed="true">${SOUND_ICON}</button>
       <div class="lcl-scene">${sceneSVG(id, drink)}</div>
       <div class="lcl-text">
         <h2 class="lcl-title" id="${id}-title"></h2>
@@ -67,6 +74,7 @@ export function createLoaderDOM({
     progress: q(".lcl-progress"),
     percent: q(".lcl-percent"),
     closeBtn: q('[data-lcl="close"]'),
+    soundBtn: q('[data-lcl="sound"]'),
     actionBtn: q('[data-lcl="action"]'),
     live: q('[data-lcl="live"]'),
   };
@@ -76,6 +84,8 @@ export function createLoaderDOM({
   refs.progress.setAttribute("aria-label", labels.progressLabel);
   refs.closeBtn.setAttribute("aria-label", labels.close);
   refs.closeBtn.hidden = !closeButton;
+  refs.soundBtn.setAttribute("aria-label", labels.sound);
+  refs.soundBtn.hidden = !soundButton;
   refs.actionBtn.textContent = labels.enjoy;
 
   return refs;

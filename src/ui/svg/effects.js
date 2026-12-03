@@ -1,10 +1,11 @@
 // Effets animés : écoulement, vapeur, dernières gouttes.
 
-export function streamDefs(id) {
-  // Fenêtre de l'écoulement : du bec au fond intérieur du verre (y = 240,
-  // au-dessus du fond épais). Le filet y entre par le haut au démarrage et en
-  // sort par le bas à la fin (translateY seul).
-  return `<clipPath id="${id}-stream-clip"><rect x="100" y="171" width="40" height="69"/></clipPath>
+export function streamDefs(id, glass) {
+  // Fenêtre de l'écoulement : du bec au fond intérieur du récipient (au-dessus
+  // du fond épais). Le filet y entre par le haut au démarrage et en sort par
+  // le bas à la fin (translateY seul).
+  const bottom = glass?.bottom ?? 240;
+  return `<clipPath id="${id}-stream-clip"><rect x="100" y="171" width="40" height="${bottom - 171}"/></clipPath>
     <linearGradient id="${id}-stream" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" class="lcl-c-coffee"/>
       <stop offset=".45" class="lcl-c-coffee-light"/>
@@ -35,12 +36,16 @@ export function stream(id) {
     </g>`;
 }
 
-export function steamAndDrops(id) {
+export function steamAndDrops(id, glass) {
+  // Vapeur juste au-dessus du bord du récipient ; la colonne centrale part
+  // un peu plus haut pour un panache irrégulier.
+  const rim = glass?.rim ?? 200;
+  const [a, b, c] = glass?.steamX ?? [110, 120, 130];
   return `
     <circle class="lcl-drop" cx="120" cy="173" r="1.8"/>
     <g class="lcl-steam-group" filter="url(#${id}-steam-blur)">
-      <path class="lcl-steam" d="M110 196 q-4 -5 0 -9 t0 -9"/>
-      <path class="lcl-steam" d="M120 193 q-4 -5 0 -9 t0 -9"/>
-      <path class="lcl-steam" d="M130 196 q-4 -5 0 -9 t0 -9"/>
+      <path class="lcl-steam" d="M${a} ${rim - 4} q-4 -5 0 -9 t0 -9"/>
+      <path class="lcl-steam" d="M${b} ${rim - 7} q-4 -5 0 -9 t0 -9"/>
+      <path class="lcl-steam" d="M${c} ${rim - 4} q-4 -5 0 -9 t0 -9"/>
     </g>`;
 }

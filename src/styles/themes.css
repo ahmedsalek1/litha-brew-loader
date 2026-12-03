@@ -3,10 +3,10 @@
    Identité Litha (approximations de design, pas les codes officiels de la marque) :
    les 4 couleurs de base ci-dessous alimentent toutes les autres variables.
    Modifier l'une d'elles suffit à propager le changement. Les noms historiques
-   (--lcl-accent, --lcl-machine…) sont conservés : l'option `colors` les cible. */
-.lcl,
-.lcl[data-theme="espresso"],
-.lcl[data-theme="espresso-dark"] {
+   (--lcl-accent, --lcl-machine…) sont conservés : l'option `colors` les cible.
+   Sélecteur volontairement faible (.lcl) : `dialog.lcl { --lcl-color-amber: … }`
+   dans le CSS du site suffit à le surcharger, quel que soit l'ordre des feuilles. */
+.lcl {
   /* ── Palette de base ─────────────────────────────────────────── */
   --lcl-color-amber: #d98532;
   --lcl-color-espresso: #29201c;
@@ -26,6 +26,18 @@
   --lcl-color-silver: #b9bdc3;
   --lcl-color-silver-light: #f3f5f7;
   --lcl-color-silver-dark: #6c7077;
+
+  /* Grains de café décoratifs */
+  --lcl-bean: #4a2c1c;
+  --lcl-bean-hi: #8a5a3a;
+  --lcl-bean-groove: #22140d;
+
+  /* Boissons lactées (cappuccino) : communes aux deux thèmes */
+  --lcl-milk: #c49568;
+  --lcl-milk-light: #e2c29c;
+  --lcl-foam: #fbf6ee;
+  --lcl-foam-shade: #e9d8c1;
+  --lcl-cocoa: #5b3622;
 }
 
 /* ═══ Thème clair (défaut) ═══════════════════════════════════════ */
@@ -103,22 +115,17 @@
   --lcl-font-title: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 }
 
-/* ═══ Thème sombre (theme: "espresso-dark") ══════════════════════ */
+/* ═══ Thème sombre (theme: "espresso-dark") ══════════════════════
+   Ne redéfinit que ce qui change : le reste vient du thème clair
+   (le sélecteur .lcl ci-dessus s'applique aussi aux éléments sombres). */
 .lcl[data-theme="espresso-dark"] {
-  --lcl-progress: 0;
-  --lcl-cycle: 2.4s;
-
   --lcl-backdrop: rgba(8, 5, 4, 0.72);
   --lcl-surface: #1f1815;
   --lcl-surface-hi: #2a211d;
   --lcl-text: var(--lcl-color-cream);
   --lcl-muted: #c2b2a3;
   --lcl-track: #3a2e28;
-  --lcl-accent: var(--lcl-color-amber);
-  --lcl-accent-strong: var(--lcl-color-amber-soft);
-  --lcl-on-accent: var(--lcl-color-espresso);
   --lcl-focus: var(--lcl-color-amber-light);
-  --lcl-radius: 22px;
 
   --lcl-bg-shape: rgba(217, 133, 50, 0.1);
   --lcl-bg-shape-alt: rgba(239, 214, 204, 0.06);
@@ -131,30 +138,13 @@
   /* Machine un cran plus claire pour se détacher du fond sombre */
   --lcl-machine: #2f2521;
   --lcl-machine-mid: #45372f;
-  --lcl-machine-shade: var(--lcl-color-espresso-deep);
-  --lcl-chrome: var(--lcl-color-silver);
-  --lcl-chrome-light: var(--lcl-color-silver-light);
-  --lcl-chrome-dark: var(--lcl-color-silver-dark);
   --lcl-panel: #241c19;
-  --lcl-panel-deep: #0c0908;
   --lcl-panel-edge: #54463e;
-  --lcl-gloss: rgba(255, 255, 255, 0.13);
   --lcl-tile: #271e1a;
   --lcl-tile-edge: rgba(217, 133, 50, 0.5);
-  --lcl-glyph: #e9dccb;
-  --lcl-bay-top: #0b0807;
   --lcl-bay: #2f2521;
   --lcl-bay-light: rgba(217, 133, 50, 0.12);
-  --lcl-handle: #1a1412;
-  --lcl-led-off: #3d302a;
-  --lcl-led-power: var(--lcl-color-amber);
-  --lcl-led-ready: var(--lcl-color-amber-light);
-  --lcl-brand: var(--lcl-color-amber);
 
-  --lcl-screen: #1a1310;
-  --lcl-screen-hi: #3a2a21;
-  --lcl-screen-ink: var(--lcl-color-cream);
-  --lcl-screen-accent: var(--lcl-color-amber);
   --lcl-screen-glow: rgba(217, 133, 50, 0.75);
 
   /* Cercle ambré, plus profond, pour garder la machine lisible */
@@ -162,14 +152,13 @@
   --lcl-halo-hi: var(--lcl-color-amber);
   --lcl-halo-ring: rgba(242, 184, 102, 0.3);
 
-  --lcl-coffee: #2e1a10;
-  --lcl-coffee-light: #6b3e22;
-  --lcl-crema: #c27f45;
-  --lcl-crema-light: #e8b67e;
   --lcl-glass: rgba(255, 255, 255, 0.1);
   --lcl-glass-hi: rgba(255, 255, 255, 0.5);
   --lcl-glass-edge: rgba(245, 239, 229, 0.4);
   --lcl-steam: rgba(255, 255, 255, 0.8);
-  --lcl-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --lcl-font-title: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+
+  /* Grains plus clairs pour rester visibles sur le fond sombre */
+  --lcl-bean: #6e4329;
+  --lcl-bean-hi: #b07a4f;
+  --lcl-bean-groove: #2a1810;
 }

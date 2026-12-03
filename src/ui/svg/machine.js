@@ -6,8 +6,12 @@
 // Le bec (deux sorties, x = 115 et 125, bas à y = 171) et le plateau (y = 248)
 // sont alignés sur le verre et l'écoulement (glass.js, effects.js).
 
-/** Petites touches « boisson » du panneau : tuile + tasse miniature. */
-function drinkTile(x, y, kind) {
+/**
+ * Petites touches « boisson » du panneau : tuile + tasse miniature.
+ * `drink` (facultatif) relie la touche à une boisson : elle s'allume en ambre
+ * quand cette boisson est préparée (voir .lcl[data-drink] dans scene.css).
+ */
+function drinkTile(x, y, kind, drink) {
   const cx = x + 5.5;
   const cup =
     kind === "tall"
@@ -15,8 +19,25 @@ function drinkTile(x, y, kind) {
          <rect class="lcl-glyph-coffee" x="${cx - 1.4}" y="${y + 5.6}" width="2.8" height="2.6"/>`
       : `<path class="lcl-glyph" d="M${cx - 2.8} ${y + 4.4} h5.6 v2 q0 2.4 -2.4 2.4 h-.8 q-2.4 0 -2.4 -2.4 z"/>
          <path class="lcl-glyph-coffee${kind === "milk" ? " is-milk" : ""}" d="M${cx - 2.2} ${y + 5} h4.4 v1.2 q0 1.9 -1.9 1.9 h-.6 q-1.9 0 -1.9 -1.9 z"/>`;
-  return `<rect class="lcl-tile" x="${x}" y="${y}" width="11" height="11" rx="2"/>${cup}
+  const sel = drink ? ` is-${drink}` : "";
+  return `<rect class="lcl-tile${sel}" x="${x}" y="${y}" width="11" height="11" rx="2"/>${cup}
     <rect class="lcl-tile-label" x="${x + 1}" y="${y + 13}" width="9" height="1.2" rx=".6"/>`;
+}
+
+/** Grains de café décoratifs autour du cercle : [x, y, rotation, échelle]. */
+const BEANS = [
+  [19, 74, -28, 1.35],
+  [13, 148, 16, 1.15],
+  [23, 222, -52, 1.4],
+  [221, 92, 34, 1.3],
+  [226, 182, -14, 1.1],
+];
+
+function beans(id) {
+  return `<g class="lcl-beans">${BEANS.map(
+    ([x, y, r, s]) =>
+      `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><use class="lcl-bean" href="#${id}-bean"/></g>`,
+  ).join("")}</g>`;
 }
 
 function grille() {
@@ -33,6 +54,14 @@ export function machineDefs(id) {
       <stop offset="0" class="lcl-c-halo-hi"/>
       <stop offset="1" class="lcl-c-halo"/>
     </radialGradient>
+    <radialGradient id="${id}-bean-fill" cx=".35" cy=".3" r=".8">
+      <stop offset="0" class="lcl-c-bean-hi"/>
+      <stop offset="1" class="lcl-c-bean"/>
+    </radialGradient>
+    <g id="${id}-bean">
+      <ellipse rx="4.4" ry="6" fill="url(#${id}-bean-fill)"/>
+      <path class="lcl-bean-groove" d="M.2 -5.2 C-1.8 -2.4 1.8 2.4 -.2 5.2"/>
+    </g>
     <filter id="${id}-soft" x="-30%" y="-200%" width="160%" height="500%">
       <feGaussianBlur stdDeviation="4"/>
     </filter>
@@ -88,6 +117,7 @@ export function machineBody(id) {
   return `
     <circle class="lcl-halo" cx="120" cy="150" r="112" fill="url(#${id}-halo)"/>
     <circle class="lcl-halo-ring" cx="120" cy="150" r="118"/>
+    ${beans(id)}
     <ellipse class="lcl-shadow" cx="120" cy="289" rx="96" ry="7" filter="url(#${id}-soft)"/>
     <ellipse class="lcl-shadow-contact" cx="120" cy="287" rx="84" ry="2.4"/>
 
@@ -102,8 +132,8 @@ export function machineBody(id) {
     <rect x="45" y="18" width="150" height="76" rx="7.5" fill="url(#${id}-panel)"/>
     <text class="lcl-wordmark" x="120" y="28" text-anchor="middle">LITHA</text>
 
-    ${drinkTile(58, 34, "cup")}${drinkTile(76, 34, "tall")}
-    ${drinkTile(58, 56, "milk")}${drinkTile(76, 56, "cup")}
+    ${drinkTile(58, 34, "cup", "espresso")}${drinkTile(76, 34, "tall", "lungo")}
+    ${drinkTile(58, 56, "milk", "cappuccino")}${drinkTile(76, 56, "cup")}
     ${drinkTile(153, 34, "tall")}${drinkTile(171, 34, "milk")}
     ${drinkTile(153, 56, "cup")}${drinkTile(171, 56, "milk")}
 
@@ -162,12 +192,12 @@ export function machineBody(id) {
 }
 
 /** Bac d'égouttage inox, posé devant la niche, sous le verre. */
-export function dripTray(id) {
+export function dripTray(id, glass) {
   return `
     <rect x="34" y="264" width="172" height="22" rx="6" fill="url(#${id}-body)"/>
     <rect class="lcl-plinth-hi" x="40" y="265" width="160" height="1.2" rx=".6"/>
     <rect x="44" y="248" width="152" height="15" rx="3" fill="url(#${id}-steel)"/>
     <g class="lcl-grille">${grille()}</g>
     <rect class="lcl-tray-lip" x="44" y="261" width="152" height="4" rx="1.5"/>
-    <ellipse class="lcl-cup-shadow" cx="120" cy="250" rx="25" ry="2.4"/>`;
+    <ellipse class="lcl-cup-shadow" cx="120" cy="250" rx="${glass?.shadowRx ?? 25}" ry="2.4"/>`;
 }

@@ -6,11 +6,13 @@ import { COLOR_VARS } from "../config/defaults.js";
 import { Emitter } from "./emitter.js";
 import { StateMachine, STATES } from "./state.js";
 import { ProgressController } from "./progress.js";
+import { SoundEngine } from "./sound.js";
 import { createLoaderDOM } from "../ui/renderer.js";
 import { openDialog, closeDialog, lockScroll, unlockScroll } from "../ui/modal.js";
 import { watchMotion } from "../ui/motion.js";
 import { injectStyles } from "../ui/styles.js";
 import { getLabels, resolveLocale } from "../i18n/index.js";
+import { getQuips } from "../i18n/quips.js";
 import { uid } from "../ui/uid.js";
 
 /** Durée de l'animation de fermeture (doit correspondre à animations.css). */
@@ -32,6 +34,9 @@ export class LithaCoffeeLoader {
   #autoCloseTimer = null;
   #closing = null; // { promise, resolve, timer, reason }
   #backdropPress = false;
+  #quips = null; // messages à faire défiler (humor / messages), ou null
+  #quipTimer = null;
+  #sound = null; // SoundEngine si l'option sound est active
 
   /** @param {import("../../types/index.d.ts").LithaCoffeeLoaderOptions} [options] */
   constructor(options = {}) {
@@ -45,6 +50,8 @@ export class LithaCoffeeLoader {
     this.#labels = { ...getLabels(this.#locale), ...this.#o.labels };
     this.#percentFormat = new Intl.NumberFormat(this.#locale, { style: "percent", maximumFractionDigits: 0 });
     this.#message = this.#o.message ?? this.#labels.message;
+    this.#quips = this.#o.messages ?? (this.#o.humor ? getQuips(this.#locale) : null);
+    if (this.#o.sound) this.#sound = new SoundEngine(this.#o.sound.volume);
     this.#progress = new ProgressController({
       mode: this.#o.mode,
       onLevel: (level) => this.#refs?.root.style.setProperty("--lcl-progress", level.toFixed(4)),
@@ -82,6 +89,11 @@ export class LithaCoffeeLoader {
     return this.#locale;
   }
 
+  /** Son coupé ? (toujours true si l'option sound est désactivée) */
+  get muted() {
+    return this.#sound ? this.#sound.muted : true;
+  }
+
   // ───────────────────────── Événements ─────────────────────────
 
   /** @returns {() => void} fonction de désabonnement */
@@ -113,6 +125,8 @@ export class LithaCoffeeLoader {
     lockScroll(document);
     openDialog(this.#refs.root);
     this.#progress.start();
+    this.#startQuips();
+    this.#sound?.startPour();
     this.#events.emit("show");
     return this;
   }
@@ -143,6 +157,7 @@ export class LithaCoffeeLoader {
   setMessage(text) {
     this.#assertAlive("setMessage");
     if (typeof text !== "string") fail(`setMessage() expects a string, received ${String(text)}.`);
+    this.#stopQuips(); // un message explicite remplace la rotation
     this.#message = text;
     if (this.#state.value === STATES.BREWING) {
       this.#render();
@@ -156,6 +171,9 @@ export class LithaCoffeeLoader {
     this.#assertAlive("complete");
     if (this.#state.value !== STATES.BREWING) return this;
     this.#progress.fill();
+    this.#stopQuips();
+    this.#sound?.stopPour();
+    this.#sound?.ding();
     this.#state.to(STATES.READY);
     this.#render();
     this.#announce(this.#labels.titleReady);
@@ -164,6 +182,15 @@ export class LithaCoffeeLoader {
     if (this.#o.autoClose !== false) {
       this.#autoCloseTimer = setTimeout(() => this.#hide("auto"), this.#o.autoClose);
     }
+    return this;
+  }
+
+  /** Coupe (true) ou rétablit (false) le son. Sans effet si l'option sound est désactivée. */
+  setMuted(muted) {
+    this.#assertAlive("setMuted");
+    if (typeof muted !== "boolean") fail(`setMuted() expects a boolean, received ${String(muted)}.`);
+    this.#sound?.setMuted(muted);
+    this.#render();
     return this;
   }
 
@@ -182,6 +209,8 @@ export class LithaCoffeeLoader {
     if (s === STATES.READY || s === STATES.BREWING) {
       this.#state.to(STATES.BREWING);
       this.#progress.start();
+      this.#startQuips();
+      this.#sound?.startPour();
     } else if (s === STATES.HIDDEN) {
       this.#state.to(STATES.IDLE);
     }
@@ -196,6 +225,9 @@ export class LithaCoffeeLoader {
     const wasVisible = this.isVisible;
     clearTimeout(this.#autoCloseTimer);
     this.#progress.pause();
+    this.#stopQuips();
+    this.#sound?.destroy();
+    this.#sound = null;
     const closing = this.#closing;
     if (closing) clearTimeout(closing.timer);
     this.#closing = null;
@@ -255,6 +287,8 @@ export class LithaCoffeeLoader {
 
     clearTimeout(this.#autoCloseTimer);
     this.#progress.pause();
+    this.#stopQuips();
+    this.#sound?.stopPour();
     const root = this.#refs.root;
     root.classList.add("is-closing");
     const delay = root.dataset.motion === "reduce" ? 0 : CLOSE_DURATION;
@@ -288,6 +322,29 @@ export class LithaCoffeeLoader {
     if (target?.isConnected) target.focus({ preventScroll: true });
   }
 
+  /**
+   * Fait défiler les messages (humor / messages) pendant la préparation.
+   * Le premier affiché reste le message de base ; la liste « humor » démarre
+   * à un endroit aléatoire. Pas d'annonce aux lecteurs d'écran : la rotation
+   * serait trop bavarde (le message reste lisible dans la modale).
+   */
+  #startQuips() {
+    this.#stopQuips();
+    const list = this.#quips;
+    if (!list?.length || this.#state.value !== STATES.BREWING) return;
+    let i = this.#o.messages ? 0 : Math.floor(Math.random() * list.length);
+    this.#quipTimer = setInterval(() => {
+      this.#message = list[i];
+      i = (i + 1) % list.length;
+      this.#render();
+    }, this.#o.messageInterval);
+  }
+
+  #stopQuips() {
+    if (this.#quipTimer !== null) clearInterval(this.#quipTimer);
+    this.#quipTimer = null;
+  }
+
   #resetData() {
     this.#progress.reset(this.#o.mode);
     this.#message = this.#o.message ?? this.#labels.message;
@@ -305,6 +362,7 @@ export class LithaCoffeeLoader {
       labels: this.#labels,
       message: this.#message,
       closeButton: o.closable.button,
+      soundButton: Boolean(o.sound),
     });
     const root = refs.root;
     root.setAttribute("lang", this.#locale);
@@ -315,6 +373,7 @@ export class LithaCoffeeLoader {
     this.#stopMotionWatch = watchMotion(o.reducedMotion, (m) => (root.dataset.motion = m));
 
     refs.closeBtn.addEventListener("click", () => this.#hide("button"));
+    refs.soundBtn.addEventListener("click", () => this.setMuted(!this.muted));
     refs.actionBtn.addEventListener("click", () => this.#hide("action"));
 
     // Échap : on intercepte nous-mêmes (le « cancel » natif n'est pas toujours annulable).
@@ -361,6 +420,7 @@ export class LithaCoffeeLoader {
     r.root.classList.toggle("is-indeterminate", indeterminate && !ready);
     r.root.classList.toggle("is-ready", ready);
     r.root.setAttribute("aria-busy", String(brewing));
+    r.soundBtn.setAttribute("aria-pressed", String(!this.muted));
     r.root.style.setProperty("--lcl-progress", this.#progress.level.toFixed(4));
 
     r.title.textContent = ready ? this.#labels.titleReady : this.#labels.titleBrewing;

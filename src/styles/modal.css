@@ -164,8 +164,46 @@ dialog.lcl::backdrop {
   cursor: pointer;
 }
 
-.lcl-close[hidden] {
+.lcl-close[hidden],
+.lcl-sound[hidden] {
   display: none;
+}
+
+/* Bouton du son (option sound) : en haut à gauche, même gabarit que la croix */
+.lcl-sound {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lcl-muted);
+  cursor: pointer;
+}
+.lcl-sound svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lcl-sound .lcl-ico-speaker {
+  fill: currentColor;
+}
+.lcl-sound[aria-pressed="true"] .lcl-ico-off,
+.lcl-sound[aria-pressed="false"] .lcl-ico-on {
+  display: none;
+}
+.lcl-sound:hover {
+  background: var(--lcl-track);
+  color: var(--lcl-text);
 }
 
 .lcl-close svg {
@@ -183,7 +221,8 @@ dialog.lcl::backdrop {
 }
 
 .lcl-btn:focus-visible,
-.lcl-close:focus-visible {
+.lcl-close:focus-visible,
+.lcl-sound:focus-visible {
   outline: 3px solid var(--lcl-focus);
   outline-offset: 2px;
 }

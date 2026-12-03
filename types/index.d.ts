@@ -1,4 +1,4 @@
-export type Drink = "espresso";
+export type Drink = "espresso" | "lungo" | "cappuccino";
 export type Theme = "espresso" | "espresso-dark";
 export type LoaderState = "idle" | "brewing" | "ready" | "hidden" | "destroyed";
 export type ProgressMode = "indeterminate" | "determinate";
@@ -12,6 +12,8 @@ export interface Labels {
   close: string;
   enjoy: string;
   progressLabel: string;
+  /** Nom accessible du bouton du son. */
+  sound: string;
 }
 
 export interface Colors {
@@ -31,6 +33,8 @@ export interface Colors {
   coffee?: string;
   coffeeLight?: string;
   crema?: string;
+  milk?: string;
+  foam?: string;
   ledReady?: string;
 }
 
@@ -54,6 +58,14 @@ export interface LithaCoffeeLoaderOptions {
   message?: string;
   /** Message quand le café est prêt. */
   readyMessage?: string;
+  /** Messages humoristiques à tour de rôle pendant la préparation. @default false */
+  humor?: boolean;
+  /** Liste personnalisée de messages à faire défiler (prioritaire sur humor). */
+  messages?: string[];
+  /** Délai entre deux messages, en ms (1000 – 60000). @default 3500 */
+  messageInterval?: number;
+  /** Ambiance sonore (Web Audio, sans fichier). @default false */
+  sound?: boolean | { volume?: number };
   /** "fr", "en"… @default <html lang>, puis langue du navigateur, puis "fr" */
   locale?: string;
   /** Surcharge partielle des libellés. */
@@ -97,11 +109,16 @@ export declare class LithaCoffeeLoader {
   readonly isVisible: boolean;
   readonly element: HTMLDialogElement | null;
   readonly locale: string;
+  /** Son coupé ? (true si l'option sound est désactivée) */
+  readonly muted: boolean;
 
   show(): this;
   setProgress(value: number): this;
   setIndeterminate(): this;
+  /** Remplace le message (arrête la rotation humoristique). */
   setMessage(text: string): this;
+  /** Coupe ou rétablit le son (option sound). */
+  setMuted(muted: boolean): this;
   complete(): this;
   hide(): Promise<void>;
   reset(): this;
@@ -116,7 +133,7 @@ export declare class LithaCoffeeLoader {
   ): Promise<T>;
 }
 
-export declare function registerLocale(code: string, labels: Partial<Labels>): void;
+export declare function registerLocale(code: string, labels: Partial<Labels>, quips?: string[]): void;
 export declare function availableLocales(): string[];
 export declare const SUPPORTED_DRINKS: readonly Drink[];
 export declare const THEMES: readonly Theme[];

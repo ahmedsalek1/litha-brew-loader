@@ -32,6 +32,12 @@
 .lcl-c-crema-light { stop-color: var(--lcl-crema-light, var(--lcl-crema)); }
 .lcl-c-glass { stop-color: var(--lcl-glass); }
 .lcl-c-glass-hi { stop-color: var(--lcl-glass-hi); }
+.lcl-c-bean { stop-color: var(--lcl-bean); }
+.lcl-c-bean-hi { stop-color: var(--lcl-bean-hi); }
+.lcl-c-milk { stop-color: var(--lcl-milk); }
+.lcl-c-milk-light { stop-color: var(--lcl-milk-light, var(--lcl-milk)); }
+.lcl-c-foam { stop-color: var(--lcl-foam); }
+.lcl-c-foam-shade { stop-color: var(--lcl-foam-shade, var(--lcl-foam)); }
 
 /* Décor et ombres */
 .lcl-shadow { fill: var(--lcl-shadow, rgba(20, 12, 8, 0.38)); }
@@ -41,6 +47,17 @@
   stroke: var(--lcl-halo-ring, transparent);
   stroke-width: 0.8;
   stroke-dasharray: 1.5 4;
+}
+/* Grains de café décoratifs autour du cercle */
+.lcl-bean {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.lcl-bean-groove {
+  fill: none;
+  stroke: var(--lcl-bean-groove);
+  stroke-width: 0.9;
+  stroke-linecap: round;
 }
 /* Filet ambré : signature Litha sur la carrosserie */
 .lcl-brand-line { fill: var(--lcl-brand, var(--lcl-accent)); }
@@ -58,6 +75,14 @@
   fill: var(--lcl-tile);
   stroke: var(--lcl-tile-edge);
   stroke-width: 0.6;
+}
+/* Touche de la boisson en cours : liseré ambre */
+.lcl[data-drink="espresso"] .lcl-tile.is-espresso,
+.lcl[data-drink="lungo"] .lcl-tile.is-lungo,
+.lcl[data-drink="cappuccino"] .lcl-tile.is-cappuccino {
+  fill: var(--lcl-panel-edge);
+  stroke: var(--lcl-brand, var(--lcl-accent));
+  stroke-width: 1;
 }
 .lcl-tile-label { fill: var(--lcl-brand, var(--lcl-glyph)); opacity: 0.75; }
 .lcl-glyph {
@@ -164,6 +189,18 @@
   transform: translateY(calc((1 - var(--lcl-progress)) * var(--lcl-fill-height, 36px)));
 }
 .lcl-bubbles circle { fill: rgba(255, 236, 205, 0.55); }
+.lcl-foam-bubbles circle {
+  fill: none;
+  stroke: rgba(160, 120, 80, 0.35);
+  stroke-width: 0.35;
+}
+/* Cacao : saupoudré quand la boisson est prête */
+.lcl-cocoa circle { fill: var(--lcl-cocoa); }
+.lcl-cocoa {
+  opacity: 0;
+  transition: opacity 0.6s 0.3s;
+}
+.lcl.is-ready .lcl-cocoa { opacity: 0.85; }
 .lcl-ripple {
   fill: none;
   stroke: rgba(255, 230, 195, 0.7);
@@ -202,6 +239,19 @@
   stroke-linecap: round;
 }
 .lcl-glass-shine.is-thin { stroke-width: 0.9; opacity: 0.6; }
+/* Anse de la tasse (cappuccino) */
+.lcl-glass-handle {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+.lcl-glass-handle-hi {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.75);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
 
 /* Vapeur et gouttes */
 .lcl-steam {

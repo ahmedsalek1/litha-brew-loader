@@ -7,4 +7,5 @@ export default {
   close: "Close",
   enjoy: "Enjoy",
   progressLabel: "Brewing progress",
+  sound: "Sound",
 };

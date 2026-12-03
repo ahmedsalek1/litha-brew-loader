@@ -1,5 +1,5 @@
 // Page de démonstration : n'utilise que l'API publique.
-// Raccourcis d'URL (captures) : ?run=indeterminate|simulate|ready[&p=60][&theme=espresso-dark][&locale=en]
+// Raccourcis d'URL (captures) : ?run=indeterminate|simulate|ready[&p=60][&drink=lungo][&theme=espresso-dark][&locale=en]
 import "./demo.css";
 import { LithaCoffeeLoader, VERSION } from "../src/index.js";
 
@@ -17,12 +17,15 @@ function readForm() {
   const motion = $("#motion").value;
   const accent = $("#accent").value.toLowerCase();
   return {
+    drink: $("#drink").value,
     theme: $("#theme").value,
     locale: $("#locale").value,
     reducedMotion: motion === "auto" ? "auto" : motion === "true",
     duration: Number($("#duration").value),
     message: $("#message").value.trim() || undefined,
     readyMessage: $("#readyMessage").value.trim() || undefined,
+    humor: $("#humor").checked,
+    sound: $("#sound").checked,
     // Accent surchargé seulement s'il diffère de l'ambre Litha : sinon le
     // thème garde ses propres couleurs (focus, survol).
     colors: accent === DEFAULT_ACCENT ? undefined : { accent },
@@ -38,12 +41,15 @@ function readForm() {
 /** Ne garde que les options différentes des valeurs par défaut (code affiché). */
 function changedOptions(o) {
   const out = {};
+  if (o.drink !== "espresso") out.drink = o.drink;
   if (o.theme !== "espresso") out.theme = o.theme;
   if (o.locale !== "fr") out.locale = o.locale;
   if (o.reducedMotion !== "auto") out.reducedMotion = o.reducedMotion;
   if (o.duration !== 2400) out.duration = o.duration;
   if (o.message) out.message = o.message;
   if (o.readyMessage) out.readyMessage = o.readyMessage;
+  if (o.humor) out.humor = true;
+  if (o.sound) out.sound = true;
   if (o.colors) out.colors = o.colors;
   const c = o.closable;
   if (!c.button || !c.escape || c.backdrop) out.closable = c;
@@ -203,6 +209,8 @@ document.querySelectorAll("[data-copy]").forEach((btn) =>
 const params = new URLSearchParams(location.search);
 if (params.has("locale")) $("#locale").value = params.get("locale");
 if (params.has("theme")) $("#theme").value = params.get("theme");
+if (params.has("drink")) $("#drink").value = params.get("drink");
+if (params.has("humor")) $("#humor").checked = true;
 renderCode();
 
 const run = params.get("run");

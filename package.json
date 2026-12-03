@@ -1,6 +1,6 @@
 {
   "name": "litha-brew-loader",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Accessible, framework-agnostic loading modal: an animated espresso machine pours coffee into a cup in sync with your progress. Zero runtime dependencies.",
   "keywords": [
     "loader",
@@ -13,7 +13,10 @@
     "svg",
     "animation",
     "accessibility",
-    "vanilla-js"
+    "vanilla-js",
+    "react",
+    "vue",
+    "angular"
   ],
   "license": "MIT",
   "homepage": "https://ahmedsalek1.github.io/litha-brew-loader/",
@@ -34,6 +37,21 @@
       "import": "./dist/litha-brew-loader.js",
       "require": "./dist/litha-brew-loader.umd.cjs"
     },
+    "./react": {
+      "types": "./types/react.d.ts",
+      "import": "./dist/adapters/react.js",
+      "require": "./dist/adapters/react.cjs"
+    },
+    "./vue": {
+      "types": "./types/vue.d.ts",
+      "import": "./dist/adapters/vue.js",
+      "require": "./dist/adapters/vue.cjs"
+    },
+    "./angular": {
+      "types": "./types/angular.d.ts",
+      "import": "./dist/adapters/angular.js",
+      "require": "./dist/adapters/angular.cjs"
+    },
     "./style.css": "./dist/litha-brew-loader.css",
     "./package.json": "./package.json"
   },
@@ -51,16 +69,36 @@
   },
   "scripts": {
     "dev": "vite --config vite.demo.config.js",
-    "build": "vite build && node scripts/build-css.js",
+    "build": "vite build && vite build --config vite.adapters.config.js && node scripts/build-css.js",
     "build:demo": "vite build --config vite.demo.config.js",
     "preview:demo": "vite preview --config vite.demo.config.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "prepublishOnly": "npm test && npm run build"
   },
+  "peerDependencies": {
+    "@angular/core": ">=16",
+    "react": ">=16.8",
+    "vue": ">=3.2"
+  },
+  "peerDependenciesMeta": {
+    "@angular/core": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "jsdom": "^31.0.1",
+    "lightningcss": "^1.33.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "vite": "^8.4.1",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.47"
   }
 }

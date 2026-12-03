@@ -24,7 +24,8 @@ Projet réalisé pour la Nuit de l'Info 2026, défi « Litha Coffee Loading ».
 - [Personnalisation](#personnalisation)
 - [Langues](#langues)
 - [Accessibilité](#accessibilité)
-- [Avec un framework](#avec-un-framework)
+- [Intégrations React, Vue, Angular](#intégrations-react-vue-angular)
+- [Poids et performances](#poids-et-performances)
 - [Compatibilité](#compatibilité)
 - [Développement](#développement--development)
 
@@ -133,11 +134,15 @@ Toutes les options sont facultatives.
 
 | Option | Type | Défaut | Description |
 |---|---|---|---|
-| `drink` | `"espresso"` | `"espresso"` | Boisson préparée. |
+| `drink` | `"espresso"` \| `"lungo"` \| `"cappuccino"` | `"espresso"` | Boisson préparée (voir [Boissons](#boissons)). |
 | `theme` | `"espresso"` \| `"espresso-dark"` | `"espresso"` | Thème clair ou sombre (voir [Personnalisation](#personnalisation)). |
 | `mode` | `"indeterminate"` \| `"determinate"` | `"indeterminate"` | Mode de départ. `setProgress()` passe en mode déterminé. |
 | `message` | `string` | libellé de la langue | Message affiché pendant la préparation. |
 | `readyMessage` | `string` | libellé de la langue | Message affiché quand le café est prêt. |
+| `humor` | `boolean` | `false` | Fait défiler des messages humoristiques pendant la préparation (voir [Messages humoristiques](#messages-humoristiques)). |
+| `messages` | `string[]` | — | Votre propre liste de messages à faire défiler (prioritaire sur `humor`). |
+| `messageInterval` | `number` (ms) | `3500` | Délai entre deux messages (de 1 000 à 60 000 ms). |
+| `sound` | `boolean` \| `{ volume }` | `false` | Ambiance sonore facultative (voir [Son](#son)). `volume` de 0 à 1, `0.4` par défaut. |
 | `locale` | `string` | `<html lang>`, puis navigateur, puis `"fr"` | Langue des libellés (`"fr"`, `"en"`…). |
 | `labels` | `Partial<Labels>` | — | Remplace certains libellés (voir [Langues](#langues)). |
 | `colors` | `Colors` | — | Remplace certaines couleurs du thème. |
@@ -161,7 +166,8 @@ Une option invalide (thème inconnu, durée hors limites…) lève une erreur cl
 | `show()` | `this` | Ouvre la modale et lance la préparation. Après `hide()`, la préparation repart de zéro. |
 | `setProgress(value)` | `this` | Progression réelle, de 0 à 100. Passe en mode déterminé. |
 | `setIndeterminate()` | `this` | Repasse en mode de durée inconnue. |
-| `setMessage(text)` | `this` | Change le message, qui est aussi annoncé aux lecteurs d'écran. |
+| `setMessage(text)` | `this` | Change le message, qui est aussi annoncé aux lecteurs d'écran. Arrête la rotation des messages. |
+| `setMuted(muted)` | `this` | Coupe (`true`) ou rétablit (`false`) le son. Sans effet si `sound` est désactivé. |
 | `complete()` | `this` | Remplit le verre et passe à l'état « prêt ». Le focus va sur le bouton « Savourer ». |
 | `hide()` | `Promise<void>` | Ferme la modale. La promesse se résout une fois l'animation de fermeture finie. |
 | `reset()` | `this` | Remet la progression à zéro. |
@@ -180,6 +186,7 @@ Une option invalide (thème inconnu, durée hors limites…) lève une erreur cl
 | `isVisible` | `boolean` | Indique si la modale est ouverte. |
 | `element` | `HTMLDialogElement \| null` | Élément `<dialog>`. |
 | `locale` | `string` | Langue utilisée. |
+| `muted` | `boolean` | Son coupé (toujours `true` si `sound` est désactivé). |
 
 ### Événements
 
@@ -199,6 +206,20 @@ import { registerLocale, availableLocales, SUPPORTED_DRINKS, THEMES, VERSION } f
 ```
 
 ## Personnalisation
+
+### Boissons
+
+| `drink` | Récipient |
+|---|---|
+| `"espresso"` (défaut) | Petit verre double paroi, crème dorée. |
+| `"lungo"` | Café long : grand verre droit, niveau plus haut, crème fine. |
+| `"cappuccino"` | Tasse en verre avec anse : espresso, lait, mousse ondulante et cacao saupoudré une fois prêt. |
+
+```js
+new LithaCoffeeLoader({ drink: "cappuccino" });
+```
+
+La touche de la boisson choisie s'allume en ambre sur le panneau de la machine.
 
 ### Thèmes
 
@@ -221,7 +242,7 @@ new LithaCoffeeLoader({
 });
 ```
 
-Clés disponibles : `surface`, `text`, `muted`, `track`, `accent`, `accentStrong`, `onAccent`, `focus`, `backdrop`, `machine`, `machineShade`, `chrome`, `handle`, `coffee`, `coffeeLight`, `crema`, `ledReady`.
+Clés disponibles : `surface`, `text`, `muted`, `track`, `accent`, `accentStrong`, `onAccent`, `focus`, `backdrop`, `machine`, `machineShade`, `chrome`, `handle`, `coffee`, `coffeeLight`, `crema`, `milk`, `foam`, `ledReady`.
 
 ### Couleurs, avec les variables CSS
 
@@ -234,10 +255,10 @@ La palette est centralisée dans `src/styles/themes.css`. Toutes les autres coul
 | `--lcl-color-cream` | `#F5EFE5` | Fonds et surfaces. |
 | `--lcl-color-white` | `#FFFFFF` | Reflets, haut du dégradé de fond. |
 
-Vous pouvez aussi les redéfinir dans votre propre CSS :
+Vous pouvez aussi les redéfinir dans votre propre CSS (le sélecteur `dialog.lcl` l'emporte sur le CSS du composant, quel que soit l'ordre de chargement) :
 
 ```css
-.lcl {
+dialog.lcl {
   --lcl-color-amber: #c9772a;
 }
 ```
@@ -251,6 +272,47 @@ const loader = new LithaCoffeeLoader({
 });
 loader.show();
 loader.setMessage("Presque prêt…"); // modifiable à tout moment
+```
+
+### Messages humoristiques
+
+```js
+new LithaCoffeeLoader({ humor: true }); // « Mouture des octets en cours… », « Un sucre ou deux kilo-octets ? »…
+```
+
+Dix messages sont fournis en français et dix en anglais. Ils s'affichent à tour de rôle toutes les 3,5 secondes, après le message de départ. Pour utiliser les vôtres :
+
+```js
+new LithaCoffeeLoader({
+  messages: ["Réveil du serveur…", "Réchauffage des octets…", "Dernière gorgée…"],
+  messageInterval: 2500,
+});
+```
+
+La rotation s'arrête quand le café est prêt, à la fermeture ou dès que vous appelez `setMessage()`. Les messages qui défilent ne sont pas annoncés aux lecteurs d'écran, pour ne pas les noyer d'annonces.
+
+### Son
+
+Une ambiance sonore facultative, **désactivée par défaut** : un léger écoulement pendant la préparation, puis un petit carillon quand le café est prêt.
+
+```js
+new LithaCoffeeLoader({ sound: true }); // ou { volume: 0.2 }
+```
+
+- Les sons sont synthétisés avec Web Audio : il n'y a aucun fichier audio à télécharger.
+- Quand `sound` est activé, un bouton « Son » (en haut à gauche) permet de le couper. Vous pouvez aussi utiliser `loader.setMuted(true)`.
+- Le son se met en pause quand l'onglet est caché.
+- Les navigateurs ne jouent du son qu'après une action de l'utilisateur. Appelez `show()` depuis un clic, sinon le son reste silencieux.
+- Sans Web Audio, le loader fonctionne normalement, en silence.
+
+### Effets visuels
+
+Vapeur, crème, bulles, dernières gouttes, mousse et cacao (cappuccino), ainsi que des grains de café qui flottent autour de la machine pendant la préparation. Toutes ces animations s'arrêtent si le mouvement réduit est demandé. Pour masquer les grains :
+
+```css
+dialog.lcl .lcl-beans {
+  display: none;
+}
 ```
 
 ### Vitesse d'animation
@@ -283,12 +345,17 @@ registerLocale("es", {
   close: "Cerrar",
   enjoy: "Disfrutar",
   progressLabel: "Progreso de la preparación",
-});
+  sound: "Sonido",
+}, [
+  // facultatif : messages humoristiques de cette langue (option humor)
+  "Moliendo los bytes…",
+  "¿Uno o dos kilobytes de azúcar?",
+]);
 
 new LithaCoffeeLoader({ locale: "es" });
 ```
 
-Si une clé manque, c'est le libellé anglais qui s'affiche. Pour ne changer qu'un texte, utilisez l'option `labels` : `labels: { enjoy: "Merci !" }`.
+Si une clé manque, c'est le libellé anglais qui s'affiche, et il en va de même pour les messages humoristiques. Pour ne changer qu'un texte, utilisez l'option `labels` : `labels: { enjoy: "Merci !" }`.
 
 ## Accessibilité
 
@@ -298,44 +365,104 @@ Si une clé manque, c'est le libellé anglais qui s'affiche. Pour ne changer qu'
 - **Mouvement réduit** : si `prefers-reduced-motion` est actif, les animations décoratives s'arrêtent. Le niveau du café et l'état « prêt » restent visibles.
 - **Contrastes** : le texte du bouton est en espresso sur fond ambre (environ 5,6:1). Le mode contraste élevé de Windows est pris en charge.
 - **Responsive** : la mise en page s'adapte aux petits écrans, et le mobile en paysage place l'illustration à gauche et le texte à droite.
+- **Son** : désactivé par défaut. Quand il est activé, un bouton « Son » (`aria-pressed`) permet de le couper à tout moment, comme le demande le critère WCAG 1.4.2.
+- **Messages humoristiques** : ils restent visibles dans la modale mais ne sont pas annoncés un par un aux lecteurs d'écran.
 - **Sécurité** : vos messages sont insérés comme du texte, jamais comme du HTML. Il n'y a donc pas de risque d'injection de code (XSS).
 
-## Avec un framework
+## Intégrations React, Vue, Angular
 
-Le composant ne dépend d'aucun framework : vous l'appelez comme une simple fonction. Pensez seulement à appeler `destroy()` quand le composant est retiré de la page.
+Le cœur ne dépend d'aucun framework. Trois petits sous-modules (moins de 1 Ko chacun) gèrent en plus la création et la destruction du loader avec le cycle de vie de votre framework. Le framework n'est chargé que si vous importez son sous-module.
 
-**React**
+Chaque intégration propose :
+- une forme **impérative** (`useLithaLoader` ou `injectLithaLoader`) : un contrôleur avec `show()`, `setProgress()`, `complete()`, `hide()`… Le loader est créé au premier appel et détruit automatiquement ;
+- une forme **déclarative** (`<LithaLoader>`, pour React et Vue) avec les props `open`, `progress`, `done`, `message` et `options`.
+
+### React (16.8 ou plus)
 
 ```jsx
-import { useEffect } from "react";
-import { LithaCoffeeLoader } from "litha-brew-loader";
+import { LithaLoader, useLithaLoader } from "litha-brew-loader/react";
 
-function Page({ loading }) {
-  useEffect(() => {
-    if (!loading) return;
-    const loader = new LithaCoffeeLoader().show();
-    return () => loader.destroy();
-  }, [loading]);
-  // …
+// Déclaratif
+function Upload({ loading, percent, finished, onClose }) {
+  return (
+    <LithaLoader
+      open={loading}
+      progress={percent}
+      done={finished}
+      options={{ drink: "lungo", humor: true }}
+      onHide={onClose}
+    />
+  );
+}
+
+// Impératif
+function SaveButton() {
+  const loader = useLithaLoader({ drink: "cappuccino" });
+  async function save() {
+    loader.show();
+    await api.save();
+    loader.complete();
+  }
+  return <button onClick={save}>Enregistrer</button>;
 }
 ```
 
-**Vue 3**
+### Vue 3
 
-```js
-import { onBeforeUnmount } from "vue";
-import { LithaCoffeeLoader } from "litha-brew-loader";
+```vue
+<script setup>
+import { LithaLoader, useLithaLoader } from "litha-brew-loader/vue";
 
-const loader = new LithaCoffeeLoader();
-onBeforeUnmount(() => loader.destroy());
-// loader.show() / loader.complete() selon vos appels
+const loader = useLithaLoader({ theme: "espresso-dark" }); // impératif
+</script>
+
+<template>
+  <!-- déclaratif -->
+  <LithaLoader :open="loading" :progress="percent" :done="finished" @hide="loading = false" />
+</template>
 ```
+
+### Angular (16 ou plus)
+
+```ts
+import { Component } from "@angular/core";
+import { injectLithaLoader } from "litha-brew-loader/angular";
+
+@Component({ selector: "app-save", template: `<button (click)="save()">Enregistrer</button>` })
+export class SaveComponent {
+  loader = injectLithaLoader({ drink: "lungo" }); // détruit avec le composant
+
+  async save() {
+    this.loader.show();
+    await this.api.save();
+    this.loader.complete();
+  }
+}
+```
+
+`injectLithaLoader` s'appelle dans un contexte d'injection, c'est-à-dire un initialiseur de champ ou un constructeur. Il n'y a ni module ni décorateur à importer.
+
+Les options passées à ces intégrations sont lues à la création du loader. Avec `<LithaLoader>`, changer `options` recrée le loader.
+
+## Poids et performances
+
+| Fichier | Minifié | gzip |
+|---|---|---|
+| `litha-brew-loader` (JS + CSS intégré) | ≈ 53 Ko | ≈ 16 Ko |
+| `litha-brew-loader/style.css` (si `injectStyles: false`) | ≈ 17 Ko | ≈ 4,6 Ko |
+| `litha-brew-loader/react`, `/vue`, `/angular` | < 1,4 Ko | < 0,7 Ko |
+
+- **Aucune dépendance.** L'illustration est un SVG dessiné en code, sans image ni police à télécharger, et le son est synthétisé.
+- **Animations légères.** Elles n'utilisent que `transform` et `opacity`, que le navigateur anime sans recalculer la mise en page. Elles tournent seulement pendant la préparation.
+- **Peu de travail en JavaScript.** Pas de `requestAnimationFrame` : la progression simulée est recalculée 4 fois par seconde et lissée par une transition CSS.
+- **Rien d'inutile.** Le CSS est injecté une seule fois par page. Les minuteries, les écouteurs et le son sont libérés à la fermeture ou avec `destroy()`. Le son se met en pause quand l'onglet est caché.
+- **Paquet allégé.** À la construction, le balisage SVG est compacté (commentaires et indentation retirés) et tout est minifié.
 
 ## Compatibilité
 
 - Navigateurs récents : Chrome, Edge, Firefox et Safari 15.4 ou plus (élément `<dialog>`).
 - Le composant a besoin d'un navigateur. Côté serveur (SSR), créez le loader seulement dans le navigateur.
-- Formats livrés : ES module, UMD, types TypeScript (`types/index.d.ts`) et CSS.
+- Formats livrés : ES module, UMD, CommonJS (intégrations), types TypeScript et CSS.
 
 ## Développement / Development
 
@@ -351,9 +478,10 @@ Organisation du code :
 
 ```
 src/
-  core/      LithaCoffeeLoader (API, états, progression, événements)
+  core/      LithaCoffeeLoader (API, états, progression, événements, son)
+  adapters/  intégrations React, Vue, Angular
   config/    options par défaut, thèmes, validation
-  i18n/      langues (fr, en)
+  i18n/      langues (fr, en) et messages humoristiques
   ui/        DOM de la modale, scène SVG (machine, verre, effets)
   styles/    thèmes, modale, scène, animations, mouvement réduit
 ```

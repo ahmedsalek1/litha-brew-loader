@@ -87,3 +87,45 @@ describe("renderer — sécurité et unicité", () => {
     expect(SUPPORTED_DRINKS).toContain("espresso");
   });
 });
+
+describe("renderer — boissons", () => {
+  it("propose espresso, café long et cappuccino", () => {
+    expect([...SUPPORTED_DRINKS]).toEqual(["espresso", "lungo", "cappuccino"]);
+  });
+
+  it.each(["espresso", "lungo", "cappuccino"])("%s : scène complète, références SVG internes valides", (drink) => {
+    const { root } = make({ drink });
+    expect(root.dataset.drink).toBe(drink);
+    for (const sel of [".lcl-liquid", ".lcl-stream", ".lcl-steam-group", ".lcl-drop", ".lcl-glass"]) {
+      expect(root.querySelector(sel), sel).not.toBeNull();
+    }
+    const refs = [...root.innerHTML.matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]);
+    for (const ref of refs) {
+      expect(ref.startsWith(root.id + "-")).toBe(true);
+      expect(root.querySelector(`[id="${ref}"]`), ref).not.toBeNull();
+    }
+    // La touche de la boisson existe sur le panneau (allumée par le CSS)
+    expect(root.querySelector(`.lcl-tile.is-${drink}`)).not.toBeNull();
+  });
+
+  it("adapte la course du liquide et la chute de la goutte au récipient", () => {
+    // jsdom n'analyse pas les propriétés personnalisées d'un style SVG : on lit l'attribut.
+    const fill = (drink) => {
+      const style = make({ drink }).root.querySelector(".lcl-svg").getAttribute("style");
+      return [style.match(/--lcl-fill-height:\s*([^;]+)/)[1], style.match(/--lcl-drop-fall:\s*([^;]+)/)[1]];
+    };
+    expect(fill("espresso")).toEqual(["36px", "32px"]);
+    expect(fill("lungo")).toEqual(["54px", "14px"]);
+    expect(fill("cappuccino")).toEqual(["42px", "27px"]);
+  });
+
+  it("dessine la mousse, le lait et le cacao du cappuccino uniquement", () => {
+    const capp = make({ drink: "cappuccino" }).root;
+    expect(capp.querySelector(".lcl-foam")).not.toBeNull();
+    expect(capp.querySelector(".lcl-cocoa")).not.toBeNull();
+    expect(capp.querySelector(".lcl-glass-handle")).not.toBeNull();
+    const esp = make({ drink: "espresso" }).root;
+    expect(esp.querySelector(".lcl-foam")).toBeNull();
+    expect(esp.querySelector(".lcl-cocoa")).toBeNull();
+  });
+});
