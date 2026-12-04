@@ -92,6 +92,15 @@ export function validateMessages(list, name = "messages") {
   return Object.freeze([...list]);
 }
 
+/** Extensions : tableau de fonctions (copie figée). */
+function validatePlugins(list) {
+  if (!Array.isArray(list)) fail(`"plugins" must be an array of functions, received ${show(list)}.`);
+  for (const p of list) {
+    if (typeof p !== "function") fail(`"plugins" must only contain functions (e.g. machine3D()), received ${show(p)}.`);
+  }
+  return Object.freeze([...list]);
+}
+
 /** false | true | { volume } → false | { volume } */
 function normalizeSound(sound) {
   if (sound === false) return false;
@@ -159,6 +168,7 @@ export function normalizeOptions(input = {}) {
     fail(`"container" must be a DOM element.`);
   }
   if (typeof o.injectStyles !== "boolean") fail(`"injectStyles" must be a boolean.`);
+  if (o.plugins !== undefined) o.plugins = validatePlugins(o.plugins);
 
   return Object.freeze(o);
 }

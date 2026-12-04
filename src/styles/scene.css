@@ -8,6 +8,41 @@
   overflow: visible;
 }
 
+/* Rendu 3D facultatif (litha-brew-loader/3d) : la toile WebGL se pose sur le
+   décor (cercle, grains). Pendant sa préparation, la machine SVG reste
+   cachée (.is-3d-pending) ; elle ne revient que si la 3D échoue. */
+.lcl-scene { position: relative; }
+.lcl-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.lcl.is-3d .lcl-canvas { opacity: 1; }
+/* Rotation au glissement : la toile ne capte le pointeur que si elle est
+   active. Au toucher, glisser à l'horizontale tourne la machine et le
+   défilement vertical reste possible. */
+.lcl.is-3d .lcl-canvas.is-draggable {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.lcl.is-3d .lcl-canvas.is-dragging { cursor: grabbing; }
+.lcl-machine { transition: opacity 0.5s ease; }
+.lcl.is-3d-pending .lcl-machine { visibility: hidden; }
+.lcl.is-3d .lcl-machine {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0s 0.5s;
+}
+
 /* Arrêts de dégradés pilotés par le thème */
 .lcl-c-machine { stop-color: var(--lcl-machine); }
 .lcl-c-machine-mid { stop-color: var(--lcl-machine-mid, var(--lcl-machine)); }

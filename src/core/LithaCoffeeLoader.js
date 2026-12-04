@@ -37,6 +37,7 @@ export class LithaCoffeeLoader {
   #quips = null; // messages à faire défiler (humor / messages), ou null
   #quipTimer = null;
   #sound = null; // SoundEngine si l'option sound est active
+  #pluginCleanups = []; // fonctions de nettoyage renvoyées par les extensions
 
   /** @param {import("../../types/index.d.ts").LithaCoffeeLoaderOptions} [options] */
   constructor(options = {}) {
@@ -232,6 +233,14 @@ export class LithaCoffeeLoader {
     if (closing) clearTimeout(closing.timer);
     this.#closing = null;
 
+    for (const cleanup of this.#pluginCleanups.splice(0)) {
+      try {
+        cleanup();
+      } catch (error) {
+        console.error("[litha-brew-loader] A plugin failed to clean up:", error);
+      }
+    }
+
     if (this.#refs) {
       this.#stopMotionWatch?.();
       closeDialog(this.#refs.root);
@@ -406,6 +415,29 @@ export class LithaCoffeeLoader {
 
     (o.container ?? document.body).append(root);
     this.#refs = refs;
+    this.#startPlugins(root);
+  }
+
+  /**
+   * Démarre les extensions (option plugins) une fois le DOM en place. Une
+   * extension qui échoue est signalée en console sans casser le loader : le
+   * rendu SVG reste disponible.
+   */
+  #startPlugins(root) {
+    const context = {
+      loader: this,
+      root,
+      scene: root.querySelector(".lcl-scene"),
+      level: () => this.#progress.level,
+    };
+    for (const plugin of this.#o.plugins ?? []) {
+      try {
+        const cleanup = plugin(context);
+        if (typeof cleanup === "function") this.#pluginCleanups.push(cleanup);
+      } catch (error) {
+        console.error("[litha-brew-loader] A plugin failed to start:", error);
+      }
+    }
   }
 
   #render() {

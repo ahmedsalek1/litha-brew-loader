@@ -82,6 +82,15 @@ pre {
 .hero-inner > * {
   max-width: 620px;
 }
+/* Logo Litha Espresso : pastille ronde (le JPEG a des coins blancs, rognés ici) */
+.hero-logo {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: 0 0 22px;
+  border-radius: 50%;
+  box-shadow: 0 10px 24px -12px rgba(0, 61, 35, 0.55);
+}
 .eyebrow {
   margin: 0 0 10px;
   font-size: 0.85rem;
@@ -145,15 +154,11 @@ h1 {
   text-decoration: none;
   box-shadow: 0 8px 18px -10px var(--demo-amber);
   cursor: pointer;
-  transition:
-    background-color 0.2s,
-    transform 0.2s;
+  /* Pas de transition sur transform : l'appui est animé par Motion (demo.js) */
+  transition: background-color 0.2s;
 }
 .btn:hover {
   background: var(--demo-amber-soft);
-}
-.btn:active {
-  transform: scale(0.97);
 }
 .btn small {
   font-weight: 400;
@@ -257,6 +262,37 @@ input[type="text"] {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+/* Couleur de la machine : sélecteur + pastilles prédéfinies */
+div.color-field {
+  display: grid;
+  gap: 6px;
+}
+div.color-field > label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.swatch {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid var(--demo-white);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 1px rgb(41 32 28 / 0.28);
+  cursor: pointer;
+}
+.swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--demo-amber-deep);
+}
+.swatch:focus-visible {
+  outline: 3px solid var(--demo-amber-deep);
+  outline-offset: 2px;
 }
 input[type="color"] {
   width: 52px;
@@ -410,6 +446,11 @@ input[type="checkbox"] {
   .hero {
     padding: 56px 0 48px;
   }
+  .hero-logo {
+    width: 76px;
+    height: 76px;
+    margin-bottom: 18px;
+  }
   .field-row,
   .features,
   .scenarios {
@@ -420,8 +461,43 @@ input[type="checkbox"] {
   }
 }
 
+/* ───────── Animations (Motion, voir demo.js) ───────── */
+@media (prefers-reduced-motion: no-preference) {
+  /* L'en-tête est caché dès le premier affichage, puis Motion le fait entrer.
+     Si le script ne démarre pas, ce repli CSS l'affiche quand même. */
+  .js .hero-inner > * {
+    animation: demo-enter 0.8s cubic-bezier(0.22, 1, 0.36, 1) 2.4s both;
+  }
+  .js.motion-ready .hero-inner > * {
+    animation: none;
+  }
+  /* Sous l'écran au chargement : attend d'y entrer pour apparaître */
+  .is-waiting {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes demo-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@media print {
+  .js .hero-inner > *,
+  .is-waiting {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn {
     transition: none;
+  }
+  /* Retour d'appui immédiat, sans animation */
+  .btn:active {
+    transform: scale(0.97);
   }
 }

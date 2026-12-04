@@ -21,6 +21,7 @@ export const DEFAULTS = Object.freeze({
   container: undefined, // élément parent (défaut : document.body)
   injectStyles: true, // injecte le CSS automatiquement
   nonce: undefined, // nonce CSP pour la balise <style> injectée
+  plugins: undefined, // extensions, ex. [machine3D()] de "litha-brew-loader/3d"
 });
 
 export const CLOSABLE_DEFAULTS = Object.freeze({ button: true, escape: true, backdrop: false });

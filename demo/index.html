@@ -9,21 +9,28 @@
     />
     <meta name="theme-color" content="#29201c" />
     <title>Litha Brew Loader — Démo</title>
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23d98532'/%3E%3Cpath d='M9 12h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z' fill='%2329201c'/%3E%3Cpath d='M21 13.5h1.5a2.5 2.5 0 0 1 0 5H21' fill='none' stroke='%2329201c' stroke-width='1.6'/%3E%3C/svg%3E"
-    />
+    <script>
+      // JavaScript actif : l'en-tête attend son animation d'entrée (voir demo.css).
+      document.documentElement.classList.add("js");
+    </script>
+    <!-- Feuille de style dans le <head> : la page s'affiche directement mise en forme. -->
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./img/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./img/favicon-192.png" />
+    <link rel="apple-touch-icon" href="./img/apple-touch-icon.png" />
   </head>
   <body>
     <a class="skip" href="#playground">Aller au terrain de jeu</a>
 
     <header class="hero">
       <div class="wrap hero-inner">
+        <img class="hero-logo" src="./img/logo.jpg" alt="Litha Espresso" width="96" height="96" />
         <p class="eyebrow">Nuit de l'Info 2026 · défi « Litha Coffee Loading »</p>
         <h1>Litha Brew Loader</h1>
         <p class="lead">
           Un loader JavaScript où une machine à espresso remplit un verre au rythme de votre
-          chargement. Accessible, sans dépendance, utilisable avec ou sans framework.
+          chargement. Accessible, utilisable avec ou sans framework : rendu SVG sans dépendance, ou
+          machine 3D en option.
         </p>
         <div class="hero-actions">
           <button type="button" class="btn" data-action="simulate">Lancer une préparation</button>
@@ -46,11 +53,41 @@
 
         <div class="pg">
           <form class="panel pg-options" id="options" aria-label="Options du loader">
-            <label>Boisson
-              <select id="drink">
-                <option value="espresso">Espresso</option>
-                <option value="lungo">Café long (lungo)</option>
-                <option value="cappuccino">Cappuccino</option>
+            <div class="field-row">
+              <label>Boisson
+                <select id="drink">
+                  <option value="espresso">Espresso</option>
+                  <option value="lungo">Café long (lungo)</option>
+                  <option value="cappuccino">Cappuccino</option>
+                </select>
+              </label>
+              <label>Rendu
+                <select id="render">
+                  <option value="3d">3D (Three.js + Motion)</option>
+                  <option value="svg">SVG (sans dépendance)</option>
+                </select>
+              </label>
+            </div>
+            <div class="color-field">
+              <label for="machine">Couleur de la machine</label>
+              <span class="color-row">
+                <input id="machine" type="color" value="#2b221e" />
+                <span class="swatches" role="group" aria-label="Couleurs prédéfinies de la machine">
+                  <button type="button" class="swatch" data-color="#2b221e" style="--c: #2b221e" aria-label="Espresso (par défaut)" title="Espresso"></button>
+                  <button type="button" class="swatch" data-color="#8e1b1b" style="--c: #8e1b1b" aria-label="Rouge cerise" title="Rouge cerise"></button>
+                  <button type="button" class="swatch" data-color="#e9e0d1" style="--c: #e9e0d1" aria-label="Crème" title="Crème"></button>
+                  <button type="button" class="swatch" data-color="#5d7861" style="--c: #5d7861" aria-label="Sauge" title="Sauge"></button>
+                  <button type="button" class="swatch" data-color="#1f2b46" style="--c: #1f2b46" aria-label="Bleu nuit" title="Bleu nuit"></button>
+                  <button type="button" class="swatch" data-color="#a1a6ab" style="--c: #a1a6ab" aria-label="Inox" title="Inox"></button>
+                </span>
+              </span>
+            </div>
+            <label>Finition métal
+              <select id="metal">
+                <option value="">Chrome (par défaut)</option>
+                <option value="#c9a45c">Laiton</option>
+                <option value="#c27b52">Cuivre</option>
+                <option value="#4a4b50">Noir mat</option>
               </select>
             </label>
             <div class="field-row">
@@ -167,12 +204,12 @@
             <p>Respecte <code>prefers-reduced-motion</code> : plus d'animation décorative, l'information reste visible.</p>
           </li>
           <li>
-            <h3>Sans dépendance</h3>
-            <p>JavaScript pur. ES module, UMD, types TypeScript, et intégrations React, Vue et Angular.</p>
+            <h3>Machine 3D en option</h3>
+            <p>Extension Three.js + Motion : laque, métal, verre et reflets. Chargée à la demande, elle laisse place au SVG sans WebGL.</p>
           </li>
           <li>
             <h3>Personnalisable</h3>
-            <p>Thèmes clair et sombre, couleurs, messages, langues (fr, en, et les vôtres), vitesse.</p>
+            <p>Couleur de la machine et du métal, thèmes clair et sombre, messages, langues (fr, en, et les vôtres), vitesse.</p>
           </li>
           <li>
             <h3>Effets visuels</h3>
@@ -183,8 +220,8 @@
             <p>Messages humoristiques et ambiance sonore synthétisée (sans fichier), désactivés par défaut.</p>
           </li>
           <li>
-            <h3>Léger</h3>
-            <p>Dessin SVG original, animations limitées à <code>transform</code> et <code>opacity</code>, CSS injecté une seule fois.</p>
+            <h3>Léger, sans dépendance</h3>
+            <p>Cœur en JavaScript pur (ES module, UMD, types TypeScript). Dessin SVG original, animations limitées à <code>transform</code> et <code>opacity</code>.</p>
           </li>
         </ul>
       </section>

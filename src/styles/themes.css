@@ -82,7 +82,7 @@
   --lcl-tile-edge: rgba(217, 133, 50, 0.45);
   --lcl-glyph: #e9dccb;
   --lcl-bay-top: #0b0807;
-  --lcl-bay: #2b221e;
+  --lcl-bay: var(--lcl-machine); /* la niche suit la couleur de la machine */
   --lcl-bay-light: rgba(217, 133, 50, 0.09);
   --lcl-handle: #1a1412;
   --lcl-led-off: #3d302a;
@@ -142,7 +142,6 @@
   --lcl-panel-edge: #54463e;
   --lcl-tile: #271e1a;
   --lcl-tile-edge: rgba(217, 133, 50, 0.5);
-  --lcl-bay: #2f2521;
   --lcl-bay-light: rgba(217, 133, 50, 0.12);
 
   --lcl-screen-glow: rgba(217, 133, 50, 0.75);
@@ -161,4 +160,21 @@
   --lcl-bean: #6e4329;
   --lcl-bean-hi: #b07a4f;
   --lcl-bean-groove: #2a1810;
+}
+
+/* ═══ Couleur de la machine personnalisable ══════════════════════
+   Une seule couleur suffit : colors: { machine: "#8e1b1b" } (ou
+   --lcl-machine en CSS). Reflets et bords sombres de la carrosserie en sont
+   dérivés, de même que les nuances du métal à partir de --lcl-chrome
+   (chrome, laiton, cuivre…). Sans color-mix() (Safari < 16.2), les
+   nuances fixes des thèmes ci-dessus s'appliquent. Les proportions
+   redonnent ces nuances fixes (à l'œil près) avec les couleurs par défaut. */
+@supports (color: color-mix(in srgb, red, blue)) {
+  .lcl,
+  .lcl[data-theme] {
+    --lcl-machine-mid: color-mix(in srgb, var(--lcl-machine) 92%, #fff);
+    --lcl-machine-shade: color-mix(in oklab, var(--lcl-machine) 61%, #000);
+    --lcl-chrome-light: color-mix(in srgb, var(--lcl-chrome) 17%, #fff);
+    --lcl-chrome-dark: color-mix(in srgb, var(--lcl-chrome) 58%, #000);
+  }
 }

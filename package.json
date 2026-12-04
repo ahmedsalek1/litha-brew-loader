@@ -1,7 +1,7 @@
 {
   "name": "litha-brew-loader",
-  "version": "1.0.0",
-  "description": "Accessible, framework-agnostic loading modal: an animated espresso machine pours coffee into a cup in sync with your progress. Zero runtime dependencies.",
+  "version": "1.1.0",
+  "description": "Accessible, framework-agnostic loading modal: an animated espresso machine pours coffee into a cup in sync with your progress. Zero runtime dependencies, with an optional realistic 3D machine (Three.js + Motion).",
   "keywords": [
     "loader",
     "loading",
@@ -16,7 +16,11 @@
     "vanilla-js",
     "react",
     "vue",
-    "angular"
+    "angular",
+    "3d",
+    "three",
+    "webgl",
+    "motion"
   ],
   "license": "MIT",
   "homepage": "https://ahmedsalek1.github.io/litha-brew-loader/",
@@ -52,6 +56,11 @@
       "import": "./dist/adapters/angular.js",
       "require": "./dist/adapters/angular.cjs"
     },
+    "./3d": {
+      "types": "./types/3d.d.ts",
+      "import": "./dist/3d/litha-3d.js",
+      "require": "./dist/3d/litha-3d.cjs"
+    },
     "./style.css": "./dist/litha-brew-loader.css",
     "./package.json": "./package.json"
   },
@@ -69,7 +78,7 @@
   },
   "scripts": {
     "dev": "vite --config vite.demo.config.js",
-    "build": "vite build && vite build --config vite.adapters.config.js && node scripts/build-css.js",
+    "build": "vite build && vite build --config vite.adapters.config.js && vite build --config vite.three.config.js && node scripts/build-css.js",
     "build:demo": "vite build --config vite.demo.config.js",
     "preview:demo": "vite preview --config vite.demo.config.js",
     "test": "vitest run",
@@ -78,14 +87,22 @@
   },
   "peerDependencies": {
     "@angular/core": ">=16",
+    "motion": ">=12.0.0",
     "react": ">=16.8",
+    "three": ">=0.162.0",
     "vue": ">=3.2"
   },
   "peerDependenciesMeta": {
     "@angular/core": {
       "optional": true
     },
+    "motion": {
+      "optional": true
+    },
     "react": {
+      "optional": true
+    },
+    "three": {
       "optional": true
     },
     "vue": {
@@ -95,8 +112,10 @@
   "devDependencies": {
     "jsdom": "^31.0.1",
     "lightningcss": "^1.33.0",
+    "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "three": "^0.187.0",
     "vite": "^8.4.1",
     "vitest": "^5.1.2",
     "vue": "^3.5.47"

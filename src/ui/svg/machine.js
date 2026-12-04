@@ -7,20 +7,51 @@
 // sont alignés sur le verre et l'écoulement (glass.js, effects.js).
 
 /**
+ * Panneau de commande : touches [x, y, type de tasse, boisson reliée].
+ * Partagé avec le rendu 3D (litha-brew-loader/3d), qui redessine le même
+ * panneau sur une texture : les deux rendus restent identiques.
+ */
+export const PANEL_TILES = [
+  [58, 34, "cup", "espresso"],
+  [76, 34, "tall", "lungo"],
+  [58, 56, "milk", "cappuccino"],
+  [76, 56, "cup"],
+  [153, 34, "tall"],
+  [171, 34, "milk"],
+  [153, 56, "cup"],
+  [171, 56, "milk"],
+];
+
+/** Tracés de l'écran (tasse, coche) et des flèches de navigation. */
+export const SCREEN_CUP = [
+  "M112.5 39.5 h13 v5.5 q0 5 -5 5 h-3 q-5 0 -5 -5 z",
+  "M125.5 41.5 h1.6 q2.4 0 2.4 2.2 q0 2.2 -2.4 2.2 h-1.9",
+];
+export const SCREEN_CHECK = "M113 45 l4.6 4.4 l9.4 -9";
+export const NAV = ["M106 72 l2.5 -2.5 l2.5 2.5", "M117 69.5 h6 M117 71.5 h6 M117 73.5 h6", "M129 70 l2.5 2.5 l2.5 -2.5"];
+
+/** Pictogramme d'une touche : contour de la tasse + café (tracés SVG). */
+export function tileGlyph(x, y, kind) {
+  const cx = x + 5.5;
+  return kind === "tall"
+    ? { cup: `M${cx - 2} ${y + 2.6} h4 l-.5 6 h-3 z`, coffee: `M${cx - 1.4} ${y + 5.6} h2.8 v2.6 h-2.8 z` }
+    : {
+        cup: `M${cx - 2.8} ${y + 4.4} h5.6 v2 q0 2.4 -2.4 2.4 h-.8 q-2.4 0 -2.4 -2.4 z`,
+        coffee: `M${cx - 2.2} ${y + 5} h4.4 v1.2 q0 1.9 -1.9 1.9 h-.6 q-1.9 0 -1.9 -1.9 z`,
+      };
+}
+
+/**
  * Petites touches « boisson » du panneau : tuile + tasse miniature.
  * `drink` (facultatif) relie la touche à une boisson : elle s'allume en ambre
  * quand cette boisson est préparée (voir .lcl[data-drink] dans scene.css).
  */
 function drinkTile(x, y, kind, drink) {
-  const cx = x + 5.5;
-  const cup =
-    kind === "tall"
-      ? `<path class="lcl-glyph" d="M${cx - 2} ${y + 2.6} h4 l-.5 6 h-3 z"/>
-         <rect class="lcl-glyph-coffee" x="${cx - 1.4}" y="${y + 5.6}" width="2.8" height="2.6"/>`
-      : `<path class="lcl-glyph" d="M${cx - 2.8} ${y + 4.4} h5.6 v2 q0 2.4 -2.4 2.4 h-.8 q-2.4 0 -2.4 -2.4 z"/>
-         <path class="lcl-glyph-coffee${kind === "milk" ? " is-milk" : ""}" d="M${cx - 2.2} ${y + 5} h4.4 v1.2 q0 1.9 -1.9 1.9 h-.6 q-1.9 0 -1.9 -1.9 z"/>`;
+  const g = tileGlyph(x, y, kind);
+  const coffee = kind === "milk" ? "lcl-glyph-coffee is-milk" : "lcl-glyph-coffee";
   const sel = drink ? ` is-${drink}` : "";
-  return `<rect class="lcl-tile${sel}" x="${x}" y="${y}" width="11" height="11" rx="2"/>${cup}
+  return `<rect class="lcl-tile${sel}" x="${x}" y="${y}" width="11" height="11" rx="2"/>
+    <path class="lcl-glyph" d="${g.cup}"/><path class="${coffee}" d="${g.coffee}"/>
     <rect class="lcl-tile-label" x="${x + 1}" y="${y + 13}" width="9" height="1.2" rx=".6"/>`;
 }
 
@@ -111,13 +142,18 @@ export function machineDefs(id) {
     <clipPath id="${id}-screen-clip"><rect x="98" y="34" width="44" height="26" rx="2.5"/></clipPath>`;
 }
 
-/** Halo, ombre, carrosserie, panneau de commande, écran, buse vapeur, distribution. */
-export function machineBody(id) {
-  const chrome = `url(#${id}-chrome)`;
+/** Décor derrière la machine : cercle ambré, pointillés, grains de café. */
+export function machineArt(id) {
   return `
     <circle class="lcl-halo" cx="120" cy="150" r="112" fill="url(#${id}-halo)"/>
     <circle class="lcl-halo-ring" cx="120" cy="150" r="118"/>
-    ${beans(id)}
+    ${beans(id)}`;
+}
+
+/** Ombre, carrosserie, panneau de commande, écran, buse vapeur, distribution. */
+export function machineBody(id) {
+  const chrome = `url(#${id}-chrome)`;
+  return `
     <ellipse class="lcl-shadow" cx="120" cy="289" rx="96" ry="7" filter="url(#${id}-soft)"/>
     <ellipse class="lcl-shadow-contact" cx="120" cy="287" rx="84" ry="2.4"/>
 
@@ -132,29 +168,19 @@ export function machineBody(id) {
     <rect x="45" y="18" width="150" height="76" rx="7.5" fill="url(#${id}-panel)"/>
     <text class="lcl-wordmark" x="120" y="28" text-anchor="middle">LITHA</text>
 
-    ${drinkTile(58, 34, "cup", "espresso")}${drinkTile(76, 34, "tall", "lungo")}
-    ${drinkTile(58, 56, "milk", "cappuccino")}${drinkTile(76, 56, "cup")}
-    ${drinkTile(153, 34, "tall")}${drinkTile(171, 34, "milk")}
-    ${drinkTile(153, 56, "cup")}${drinkTile(171, 56, "milk")}
+    ${PANEL_TILES.map((t) => drinkTile(...t)).join("")}
 
     <rect class="lcl-screen-glow" x="96" y="32" width="48" height="30" rx="4" filter="url(#${id}-glow)"/>
     <rect class="lcl-screen-bezel" x="96.5" y="32.5" width="47" height="29" rx="3.5"/>
     <g clip-path="url(#${id}-screen-clip)">
       <rect x="98" y="34" width="44" height="26" fill="url(#${id}-screen)"/>
-      <g class="lcl-screen-cup">
-        <path class="lcl-screen-ink" d="M112.5 39.5 h13 v5.5 q0 5 -5 5 h-3 q-5 0 -5 -5 z"/>
-        <path class="lcl-screen-ink" d="M125.5 41.5 h1.6 q2.4 0 2.4 2.2 q0 2.2 -2.4 2.2 h-1.9"/>
-      </g>
-      <path class="lcl-screen-check" d="M113 45 l4.6 4.4 l9.4 -9"/>
+      <g class="lcl-screen-cup">${SCREEN_CUP.map((d) => `<path class="lcl-screen-ink" d="${d}"/>`).join("")}</g>
+      <path class="lcl-screen-check" d="${SCREEN_CHECK}"/>
       <rect class="lcl-screen-track" x="104" y="54" width="32" height="2.4" rx="1.2"/>
       <rect class="lcl-screen-bar" x="104" y="54" width="32" height="2.4" rx="1.2"/>
       <rect class="lcl-screen-shine" x="92" y="30" width="12" height="34" fill="url(#${id}-shine)"/>
     </g>
-    <g class="lcl-nav">
-      <path d="M106 72 l2.5 -2.5 l2.5 2.5"/>
-      <path d="M117 69.5 h6 M117 71.5 h6 M117 73.5 h6"/>
-      <path d="M129 70 l2.5 2.5 l2.5 -2.5"/>
-    </g>
+    <g class="lcl-nav">${NAV.map((d) => `<path d="${d}"/>`).join("")}</g>
 
     <circle class="lcl-led lcl-led-power" cx="58" cy="85" r="2.4"/>
     <circle class="lcl-led-halo" cx="182" cy="85" r="6"/>

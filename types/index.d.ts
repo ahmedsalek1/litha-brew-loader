@@ -26,8 +26,10 @@ export interface Colors {
   onAccent?: string;
   focus?: string;
   backdrop?: string;
+  /** Couleur de la machine : reflets et bords sombres en sont dérivés (SVG et 3D). */
   machine?: string;
   machineShade?: string;
+  /** Métal (chrome, laiton, cuivre…) : nuances claires et sombres dérivées. */
   chrome?: string;
   handle?: string;
   coffee?: string;
@@ -88,7 +90,23 @@ export interface LithaCoffeeLoaderOptions {
   injectStyles?: boolean;
   /** Nonce CSP de la balise <style> injectée. */
   nonce?: string;
+  /** Extensions, ex. [machine3D()] de "litha-brew-loader/3d". */
+  plugins?: LithaPlugin[];
 }
+
+/** Ce qu'une extension reçoit au montage du loader (premier show()). */
+export interface LithaPluginContext {
+  loader: LithaCoffeeLoader;
+  /** Le <dialog> du loader. */
+  root: HTMLDialogElement;
+  /** Conteneur de l'illustration (.lcl-scene). */
+  scene: HTMLElement;
+  /** Niveau visuel du liquide, 0 → 1 (y compris en mode indéterminé). */
+  level: () => number;
+}
+
+/** Extension : renvoie éventuellement une fonction de nettoyage (appelée par destroy()). */
+export type LithaPlugin = (context: LithaPluginContext) => void | (() => void);
 
 export interface LoaderEvents {
   show: undefined;
